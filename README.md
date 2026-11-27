@@ -10,6 +10,8 @@ The platform is designed to run locally on Apple Silicon using Python 3.12 and [
 
 See [`project.md`](project.md) for the full architecture, initial repository audit, hardware assessment, and development roadmap.
 
+<img width="3020" height="1718" alt="image" src="https://github.com/user-attachments/assets/4200fd15-4074-4281-9a77-a9982a9aa803" />
+
 ## Why PRISM?
 
 Creative professionals often spend a significant amount of time sorting through their work, comparing similar assets, and deciding what is worth keeping, sharing, or publishing. Existing tools are generally good at storing and organizing files, but they offer less help when it comes to evaluating creative quality or making selections based on personal taste.
