@@ -1,0 +1,80 @@
+id,rel_path,category,camera,title,has_person_hint,split
+photo_001,abstract/fujifilm/Brooklyn New York The Woods Disco Ball.jpg,abstract,fujifilm,Brooklyn New York The Woods Disco Ball,unknown,train
+photo_002,abstract/fujifilm/New Jersey Double Exposure.jpg,abstract,fujifilm,New Jersey Double Exposure,unknown,train
+photo_003,abstract/fujifilm/New York The Whitney Museum Stairs.JPG,abstract,fujifilm,New York The Whitney Museum Stairs,unknown,train
+photo_004,abstract/fujifilm/New York The Whitney Museum Window.JPG,abstract,fujifilm,New York The Whitney Museum Window,unknown,train
+photo_005,abstract/fujifilm/Pennsylvania Fire.JPG,abstract,fujifilm,Pennsylvania Fire,unknown,test
+photo_006,abstract/fujifilm/Washington D.C. Club.jpg,abstract,fujifilm,Washington D.C. Club,unknown,test
+photo_007,abstract/lumix/Belgium Wall Art.JPG,abstract,lumix,Belgium Wall Art,unknown,test
+photo_008,animals/fujifilm/Upstate NY Taughannock Falls State Park Seagull.JPG,animals,fujifilm,Upstate NY Taughannock Falls State Park Seagull,unknown,train
+photo_009,animals/lumix/Berlin Female Duck.JPG,animals,lumix,Berlin Female Duck,unknown,train
+photo_010,animals/lumix/Big Sur California Squirrel.JPG,animals,lumix,Big Sur California Squirrel,unknown,train
+photo_011,animals/lumix/Madrid Turtles Resting.JPG,animals,lumix,Madrid Turtles Resting,unknown,train
+photo_012,animals/lumix/Pompeii Italy Two Cats.JPG,animals,lumix,Pompeii Italy Two Cats,unknown,test
+photo_013,animals/lumix/Portland Oregon Moose Direct.JPG,animals,lumix,Portland Oregon Moose Direct,unknown,test
+photo_014,cities/fujifilm/Brooklyn Park Sunset People.JPG,cities,fujifilm,Brooklyn Park Sunset People,unknown,train
+photo_015,cities/fujifilm/Brooklyn Westlight Sunset.JPG,cities,fujifilm,Brooklyn Westlight Sunset,unknown,train
+photo_016,cities/fujifilm/Catania Italy Umbrellas.jpeg,cities,fujifilm,Catania Italy Umbrellas,unknown,train
+photo_017,"cities/fujifilm/Lake Como, Italy.jpeg",cities,fujifilm,"Lake Como, Italy",unknown,train
+photo_018,cities/fujifilm/Lisbon Portugal Tram.jpeg,cities,fujifilm,Lisbon Portugal Tram,unknown,train
+photo_019,cities/fujifilm/Lisbon Portugal Travessa Da Condessa Do Rio.jpeg,cities,fujifilm,Lisbon Portugal Travessa Da Condessa Do Rio,unknown,train
+photo_020,cities/fujifilm/Manhattan Chelsea Piers.JPG,cities,fujifilm,Manhattan Chelsea Piers,unknown,train
+photo_021,cities/fujifilm/Manhattan Sunset.jpg,cities,fujifilm,Manhattan Sunset,unknown,train
+photo_022,cities/fujifilm/Manhattan View Sunset.JPG,cities,fujifilm,Manhattan View Sunset,unknown,train
+photo_023,cities/fujifilm/New York Little Island Monks.JPG,cities,fujifilm,New York Little Island Monks,unknown,train
+photo_024,cities/fujifilm/Palermo Italy Cathedral.jpeg,cities,fujifilm,Palermo Italy Cathedral,unknown,train
+photo_025,cities/fujifilm/Palermo Italy Inside Church.jpeg,cities,fujifilm,Palermo Italy Inside Church,unknown,train
+photo_026,cities/fujifilm/Palermo Italy Look Up.jpeg,cities,fujifilm,Palermo Italy Look Up,unknown,train
+photo_027,cities/fujifilm/Taormina Italy Bam Bar.jpeg,cities,fujifilm,Taormina Italy Bam Bar,unknown,train
+photo_028,cities/fujifilm/Taormina Italy Mount Etna Sunset.jpeg,cities,fujifilm,Taormina Italy Mount Etna Sunset,unknown,train
+photo_029,cities/fujifilm/Taormina Italy Road.jpeg,cities,fujifilm,Taormina Italy Road,unknown,train
+photo_030,cities/fujifilm/Valetta Malta View.jpeg,cities,fujifilm,Valetta Malta View,unknown,train
+photo_031,cities/fujifilm/Valetta Malta.jpeg,cities,fujifilm,Valetta Malta,unknown,train
+photo_032,cities/fujifilm/Venice Italy.jpeg,cities,fujifilm,Venice Italy,unknown,train
+photo_033,cities/fujifilm/Verona Italy Adige River.jpeg,cities,fujifilm,Verona Italy Adige River,unknown,train
+photo_034,cities/fujifilm/Verona Italy Bridge Shoes.jpeg,cities,fujifilm,Verona Italy Bridge Shoes,unknown,test
+photo_035,cities/fujifilm/Washington D.C. Lucy Bar.jpg,cities,fujifilm,Washington D.C. Lucy Bar,unknown,test
+photo_036,cities/fujifilm/Washington D.C. Monument.jpg,cities,fujifilm,Washington D.C. Monument,unknown,test
+photo_037,cities/lumix/Amherst Campus Pond.JPG,cities,lumix,Amherst Campus Pond,unknown,test
+photo_038,cities/lumix/Barcelona Bunkers del Carmel.JPG,cities,lumix,Barcelona Bunkers del Carmel,unknown,test
+photo_039,cities/lumix/Bern Switzerland Bridge.JPG,cities,lumix,Bern Switzerland Bridge,unknown,test
+photo_040,cities/lumix/Cannes Sign.JPG,cities,lumix,Cannes Sign,unknown,test
+photo_041,cities/lumix/Edinburgh Scotland.JPG,cities,lumix,Edinburgh Scotland,unknown,test
+photo_042,cities/lumix/Ghent Belgium Trees.JPG,cities,lumix,Ghent Belgium Trees,unknown,test
+photo_043,cities/lumix/New York City Bridge.JPG,cities,lumix,New York City Bridge,unknown,test
+photo_044,cities/lumix/New York City Central Park.JPG,cities,lumix,New York City Central Park,unknown,test
+photo_045,cities/lumix/Paris Eiffel Tower.JPG,cities,lumix,Paris Eiffel Tower,unknown,test
+photo_046,cities/lumix/Prague Castle View.JPG,cities,lumix,Prague Castle View,unknown,test
+photo_047,cities/lumix/Prague Street.JPG,cities,lumix,Prague Street,unknown,test
+photo_048,nature/fujifilm/Cold Spring Framed Train Hill.JPG,nature,fujifilm,Cold Spring Framed Train Hill,unknown,train
+photo_049,nature/fujifilm/Taormina Italy Cactus View.jpeg,nature,fujifilm,Taormina Italy Cactus View,unknown,train
+photo_050,nature/fujifilm/Taormina Italy Flower View.jpeg,nature,fujifilm,Taormina Italy Flower View,unknown,train
+photo_051,nature/fujifilm/Taormina Pigeon Flowers.jpeg,nature,fujifilm,Taormina Pigeon Flowers,unknown,train
+photo_052,nature/fujifilm/Upstate NY Montour Falls.JPG,nature,fujifilm,Upstate NY Montour Falls,unknown,train
+photo_053,nature/fujifilm/Upstate NY Taughannock Waterfall.JPG,nature,fujifilm,Upstate NY Taughannock Waterfall,unknown,train
+photo_054,nature/fujifilm/Upstate NY Watkins Glen Central Bridge.JPG,nature,fujifilm,Upstate NY Watkins Glen Central Bridge,unknown,train
+photo_055,nature/fujifilm/Upstate NY Watkins Glen Waterfall 1.JPG,nature,fujifilm,Upstate NY Watkins Glen Waterfall 1,unknown,train
+photo_056,nature/fujifilm/Upstate NY Watkins Glen Waterfall 2 Close.JPG,nature,fujifilm,Upstate NY Watkins Glen Waterfall 2 Close,unknown,train
+photo_057,nature/fujifilm/Upstate NY Watkins Glen Waterfall 2.JPG,nature,fujifilm,Upstate NY Watkins Glen Waterfall 2,unknown,train
+photo_058,nature/fujifilm/Upstate NY Watkins Glen Waterfall 3.JPG,nature,fujifilm,Upstate NY Watkins Glen Waterfall 3,unknown,train
+photo_059,nature/fujifilm/Upstate NY Watkins Glen Waterfall 4 Close.JPG,nature,fujifilm,Upstate NY Watkins Glen Waterfall 4 Close,unknown,test
+photo_060,nature/fujifilm/Upstate NY Watkins Glen Waterfall 4.JPG,nature,fujifilm,Upstate NY Watkins Glen Waterfall 4,unknown,test
+photo_061,nature/fujifilm/Upstate NY Watkins Glen Waterfall 5.JPG,nature,fujifilm,Upstate NY Watkins Glen Waterfall 5,unknown,test
+photo_062,nature/fujifilm/Washington D.C. Cherry Blossoms.jpg,nature,fujifilm,Washington D.C. Cherry Blossoms,unknown,test
+photo_063,nature/lumix/Lake Bled Slovenia Mountains.JPG,nature,lumix,Lake Bled Slovenia Mountains,unknown,test
+photo_064,nature/lumix/Swiss Mountains Upclose.JPG,nature,lumix,Swiss Mountains Upclose,unknown,test
+photo_065,nature/lumix/Swiss Mountains.JPG,nature,lumix,Swiss Mountains,unknown,test
+photo_066,nature/lumix/Thun Switzerland Mountains.JPG,nature,lumix,Thun Switzerland Mountains,unknown,test
+photo_067,people/fujifilm/Cold Springs Natalie Campsite.JPG,people,fujifilm,Cold Springs Natalie Campsite,yes,train
+photo_068,people/fujifilm/Cold Springs Natalie Hands.JPG,people,fujifilm,Cold Springs Natalie Hands,yes,train
+photo_069,people/fujifilm/Cold Springs Natalie Mimosa.JPG,people,fujifilm,Cold Springs Natalie Mimosa,yes,train
+photo_070,people/fujifilm/Cold Springs Natalie Rocks.JPG,people,fujifilm,Cold Springs Natalie Rocks,yes,train
+photo_071,people/fujifilm/New Jersey Sunset Two Lovers.JPG,people,fujifilm,New Jersey Sunset Two Lovers,yes,train
+photo_072,people/fujifilm/New Jersey Sunset Two Men.JPG,people,fujifilm,New Jersey Sunset Two Men,yes,train
+photo_073,people/fujifilm/Sachi Camera Towards Me.jpeg,people,fujifilm,Sachi Camera Towards Me,yes,train
+photo_074,people/fujifilm/Upstate NY Taughannock Falls State Park Natalie.JPG,people,fujifilm,Upstate NY Taughannock Falls State Park Natalie,yes,train
+photo_075,people/lumix/Amherst Natalie Camera.JPG,people,lumix,Amherst Natalie Camera,yes,test
+photo_076,people/lumix/Budapest Natalie Hair Cruise.JPG,people,lumix,Budapest Natalie Hair Cruise,yes,test
+photo_077,people/lumix/Budapest Natalie Stairs.JPG,people,lumix,Budapest Natalie Stairs,yes,test
+photo_078,people/lumix/Budapest Natalie.JPG,people,lumix,Budapest Natalie,yes,test
+photo_079,people/lumix/Los Angeles Dad Umbrella Bench.JPG,people,lumix,Los Angeles Dad Umbrella Bench,yes,test

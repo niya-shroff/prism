@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prism"
+version = "0.1.0"
+description = "PRISM: Local-first Creative Intelligence & Multi-Agent Orchestration Platform"
+readme = "project.md"
+requires-python = ">=3.12"
+dependencies = [
+    "laya[vision]>=0.5.6",
+    "open-clip-torch>=4.2.2",
+    "psutil>=7.0.0",
+    "pydantic>=2.0.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["prism*"]

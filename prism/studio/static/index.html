@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISM Studio — Creative Intelligence</title>
+  <style>
+    :root { --bg:#0d1016; --panel:#151a22; --border:#262d3a; --text:#eaf0f6; --muted:#919dab; --accent:#72b0ff; --ok:#3fb950; --bad:#f85149; --warn:#d29922; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:18px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    header h1 { margin:0; font-size:20px; letter-spacing:0.6px; }
+    .tabs { display:flex; gap:8px; }
+    .tab { padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-size:13px; font-weight:600; }
+    .tab.active { background:var(--accent); color:#09111d; border-color:var(--accent); }
+    main { max-width:1320px; margin:0 auto; padding:22px 28px; }
+    .bar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; background:var(--panel); padding:16px; border:1px solid var(--border); border-radius:10px; margin-bottom:20px; }
+    input[type="text"], select { padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; }
+    input[type="text"] { flex:1; min-width:260px; }
+    label { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+    button.btn { padding:10px 16px; border-radius:8px; border:1px solid var(--border); background:var(--accent); color:#09111d; font-weight:600; cursor:pointer; }
+    button.btn.ghost { background:transparent; color:var(--text); }
+    button.ok { background:rgba(63,185,80,0.14); color:var(--ok); border:1px solid rgba(63,185,80,0.4); border-radius:7px; padding:7px 10px; cursor:pointer; font-weight:600; }
+    button.bad { background:rgba(248,81,73,0.14); color:var(--bad); border:1px solid rgba(248,81,73,0.4); border-radius:7px; padding:7px 10px; cursor:pointer; font-weight:600; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:18px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+    .card img { width:100%; height:225px; object-fit:cover; background:#090b0e; }
+    .body { padding:14px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .row { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+    .score { font-size:14px; font-weight:700; color:var(--accent); }
+    .badges { display:flex; flex-wrap:wrap; gap:6px; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--border); color:var(--muted); }
+    .badge.subj { color:#c297ff; border-color:rgba(194,151,255,0.35); }
+    .badge.warn { color:var(--warn); border-color:rgba(210,153,34,0.45); }
+    .ops { font-size:12px; color:var(--muted); line-height:1.45; }
+    .actions { display:flex; gap:8px; margin-top:auto; padding-top:8px; }
+    .actions button { flex:1; }
+    .hidden { display:none; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); font-size:13px; }
+    th { color:var(--muted); font-weight:600; }
+    #status { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PRISM Studio</h1>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('curate', this)">Curate Brief</button>
+      <button class="tab" onclick="showTab('collection', this)">Collection</button>
+      <button class="tab" onclick="showTab('preferences', this)">Preferences</button>
+      <button class="tab" onclick="showTab('benchmarks', this)">Benchmarks</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="status">Ready.</div>
+
+    <section id="tab-curate">
+      <div class="bar">
+        <input id="brief" type="text" value="Find 10 photographs that feel cinematic, atmospheric and melancholic. Prioritize interesting lighting and strong composition." />
+        <label>Top K <input id="topk" type="number" value="10" min="1" max="30" style="width:60px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;" /></label>
+        <label>Diversity <input id="div" type="range" min="0.4" max="1.0" step="0.05" value="0.78" /></label>
+        <label><input id="usePref" type="checkbox" checked /> Use Taste Profile</label>
+        <button class="btn" onclick="curate()">Curate</button>
+        <button class="btn ghost" onclick="ingest()">Re-Index</button>
+      </div>
+      <div id="curate-grid" class="grid"></div>
+    </section>
+
+    <section id="tab-collection" class="hidden">
+      <div class="bar">
+        <select id="filter-cat" onchange="loadCollection()">
+          <option value="">All Categories</option>
+          <option value="abstract">abstract</option>
+          <option value="animals">animals</option>
+          <option value="cities">cities</option>
+          <option value="nature">nature</option>
+          <option value="people">people</option>
+        </select>
+        <select id="filter-orient" onchange="loadCollection()">
+          <option value="">All Orientations</option>
+          <option value="landscape">landscape</option>
+          <option value="portrait">portrait</option>
+        </select>
+        <button class="btn ghost" onclick="loadCollection()">Refresh</button>
+      </div>
+      <div id="collection-grid" class="grid"></div>
+    </section>
+
+    <section id="tab-preferences" class="hidden">
+      <div class="bar">
+        <button class="btn" onclick="trainPrefs()">Train Taste Profile from Feedback</button>
+        <button class="btn ghost" onclick="loadPrefs()">Refresh</button>
+      </div>
+      <div id="pref-content"></div>
+    </section>
+
+    <section id="tab-benchmarks" class="hidden">
+      <div class="bar">
+        <button class="btn" onclick="runBench()">Run Phase 3 Benchmark (Zero-Shot vs Balanced Linear Probe)</button>
+      </div>
+      <div id="bench-content"></div>
+    </section>
+  </main>
+
+  <script>
+    function showTab(name, el) {
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      if (name === "collection") loadCollection();
+      if (name === "preferences") loadPrefs();
+    }
+
+    function setStatus(msg) { document.getElementById("status").textContent = msg; }
+
+    function renderOpinions(ops) {
+      return ops.map(o => `<span class="badge ${o.is_subjective ? 'subj' : ''}">${o.specialist_name}: ${o.summary}${o.abstain ? ' [abstain]' : ''}</span>`).join(" ");
+    }
+
+    async function ingest() {
+      setStatus("Indexing photos and running specialists...");
+      const r = await fetch("/api/ingest", { method: "POST" });
+      const d = await r.json();
+      setStatus(`Indexed ${d.ingested} photos (${d.tagged} specialist runs).`);
+    }
+
+    async function curate() {
+      const brief = document.getElementById("brief").value;
+      const top_k = parseInt(document.getElementById("topk").value, 10) || 10;
+      const diversity_lambda = parseFloat(document.getElementById("div").value) || 0.78;
+      const use_preferences = document.getElementById("usePref").checked;
+      setStatus("Curating collection...");
+      const r = await fetch("/api/curate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief, top_k, diversity_lambda, use_preferences })
+      });
+      const d = await r.json();
+      setStatus(`Curated ${d.count} photographs.`);
+      const grid = document.getElementById("curate-grid");
+      grid.innerHTML = "";
+      d.results.forEach((item, idx) => {
+        const a = item.asset;
+        const m = a.metrics || {};
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="/photos/${encodeURI(a.rel_path)}" alt="${a.id}" />
+          <div class="body">
+            <div class="row"><span>#${idx + 1} · ${a.rel_path}</span><span class="score">${item.final_score.toFixed(3)}</span></div>
+            <div class="badges">
+              <span class="badge">${m.orientation || "?"}</span>
+              <span class="badge">sim ${item.brief_similarity.toFixed(3)}</span>
+              ${item.abstain_any ? '<span class="badge warn">uncertain</span>' : ''}
+            </div>
+            <div class="badges">${renderOpinions(item.opinions)}</div>
+            <div class="actions">
+              <button class="ok" onclick="sendFeedback('${a.id}', 'accept')">Accept</button>
+              <button class="bad" onclick="sendFeedback('${a.id}', 'reject')">Reject</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadCollection() {
+      const cat = document.getElementById("filter-cat").value;
+      const orient = document.getElementById("filter-orient").value;
+      const qs = new URLSearchParams();
+      if (cat) qs.set("category", cat);
+      if (orient) qs.set("orientation", orient);
+      const r = await fetch("/api/assets?" + qs.toString());
+      const d = await r.json();
+      setStatus(`Showing ${d.count} photos in collection.`);
+      const grid = document.getElementById("collection-grid");
+      grid.innerHTML = "";
+      d.items.forEach(entry => {
+        const a = entry.asset;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="/photos/${encodeURI(a.rel_path)}" alt="${a.id}" />
+          <div class="body">
+            <div class="row"><span>${a.id} · ${a.rel_path}</span><span class="badge">${a.gold_category || ''}</span></div>
+            <div class="badges">${renderOpinions(entry.opinions)}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function sendFeedback(asset_id, action) {
+      const brief = document.getElementById("brief").value;
+      await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ asset_id, brief, action })
+      });
+      setStatus(`Saved ${action} feedback for ${asset_id}.`);
+    }
+
+    async function trainPrefs() {
+      const r = await fetch("/api/preferences/train", { method: "POST" });
+      const d = await r.json();
+      if (!r.ok) { setStatus(d.detail || "Training failed"); return; }
+      setStatus(`Trained preference version v${d.version} (${d.n_accept} accept, ${d.n_reject} reject).`);
+      loadPrefs();
+    }
+
+    async function loadPrefs() {
+      const r = await fetch("/api/feedback");
+      const d = await r.json();
+      const el = document.getElementById("pref-content");
+      let html = "<h3>Preference Versions</h3><table><tr><th>Version</th><th>Accepts</th><th>Rejects</th><th>Active</th><th>Created</th><th>Action</th></tr>";
+      d.versions.forEach(v => {
+        html += `<tr><td>v${v.version}</td><td>${v.n_accept}</td><td>${v.n_reject}</td><td>${v.active ? 'YES' : 'no'}</td><td>${v.created_at}</td><td><button class="btn ghost" onclick="rollback(${v.version})">Activate</button></td></tr>`;
+      });
+      html += "</table><h3 style='margin-top:20px;'>Recent Feedback Events</h3><table><tr><th>ID</th><th>Asset</th><th>Action</th><th>Brief</th><th>Time</th></tr>";
+      d.events.forEach(e => {
+        html += `<tr><td>${e.id}</td><td>${e.asset_id}</td><td>${e.action}</td><td>${e.brief}</td><td>${e.created_at}</td></tr>`;
+      });
+      html += "</table>";
+      el.innerHTML = html;
+    }
+
+    async function rollback(v) {
+      await fetch("/api/preferences/rollback/" + v, { method: "POST" });
+      setStatus(`Rolled back active taste profile to v${v}.`);
+      loadPrefs();
+    }
+
+    async function runBench() {
+      setStatus("Running Phase 3 benchmark...");
+      const r = await fetch("/api/benchmark", { method: "POST" });
+      const d = await r.json();
+      setStatus(`Benchmark complete (train=${d.n_train}, test=${d.n_test}).`);
+      let html = "<table><tr><th>Model</th><th>Accuracy</th><th>ECE (lower better)</th><th>Brier (lower better)</th></tr>";
+      d.models.forEach(m => {
+        html += `<tr><td>${m.name}</td><td>${(m.accuracy * 100).toFixed(2)}%</td><td>${m.ece}</td><td>${m.brier}</td></tr>`;
+      });
+      html += "</table>";
+      document.getElementById("bench-content").innerHTML = html;
+    }
+  </script>
+</body>
+</html>

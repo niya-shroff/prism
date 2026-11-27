@@ -1,0 +1,250 @@
+{
+  "summary": {
+    "laya_version": "0.5.6",
+    "vegaml": "true",
+    "torch_version": "2.15.0",
+    "mps_available": true,
+    "n_images": 14,
+    "accuracy": 0.5,
+    "abstain_rate": 0.5,
+    "auto_route_rate": 0.5,
+    "latency_p50_ms": 1735.3,
+    "latency_mean_ms": 1824.5,
+    "load_plus_warmup_s": 55.6,
+    "rss_start_mb": 227.9,
+    "rss_peak_mb": 1036.9
+  },
+  "records": [
+    {
+      "id": "photo_005",
+      "rel_path": "abstract/fujifilm/Pennsylvania Fire.JPG",
+      "gold_category": "abstract",
+      "pred_category": "abstract",
+      "correct": true,
+      "confidence": 0.3942,
+      "prediction_set": [
+        "abstract",
+        "people"
+      ],
+      "abstain": true,
+      "route": "review",
+      "has_person_prob": 0.123,
+      "lighting_mood": "moody_low_light",
+      "ms": 2822.6
+    },
+    {
+      "id": "photo_006",
+      "rel_path": "abstract/fujifilm/Washington D.C. Club.jpg",
+      "gold_category": "abstract",
+      "pred_category": "people",
+      "correct": false,
+      "confidence": 0.8131,
+      "prediction_set": [
+        "people"
+      ],
+      "abstain": false,
+      "route": "auto",
+      "has_person_prob": 0.9999,
+      "lighting_mood": "moody_low_light",
+      "ms": 1749.4
+    },
+    {
+      "id": "photo_007",
+      "rel_path": "abstract/lumix/Belgium Wall Art.JPG",
+      "gold_category": "abstract",
+      "pred_category": "abstract",
+      "correct": true,
+      "confidence": 0.3933,
+      "prediction_set": [
+        "abstract",
+        "cities"
+      ],
+      "abstain": true,
+      "route": "review",
+      "has_person_prob": 0.9986,
+      "lighting_mood": "bright_daylight",
+      "ms": 1859.9
+    },
+    {
+      "id": "photo_012",
+      "rel_path": "animals/lumix/Pompeii Italy Two Cats.JPG",
+      "gold_category": "animals",
+      "pred_category": "animals",
+      "correct": true,
+      "confidence": 0.385,
+      "prediction_set": [
+        "animals",
+        "people"
+      ],
+      "abstain": true,
+      "route": "review",
+      "has_person_prob": 0.8708,
+      "lighting_mood": "moody_low_light",
+      "ms": 1661.8
+    },
+    {
+      "id": "photo_013",
+      "rel_path": "animals/lumix/Portland Oregon Moose Direct.JPG",
+      "gold_category": "animals",
+      "pred_category": "people",
+      "correct": false,
+      "confidence": 0.3534,
+      "prediction_set": [
+        "animals",
+        "people"
+      ],
+      "abstain": true,
+      "route": "review",
+      "has_person_prob": 0.9856,
+      "lighting_mood": "bright_daylight",
+      "ms": 1666.9
+    },
+    {
+      "id": "photo_034",
+      "rel_path": "cities/fujifilm/Verona Italy Bridge Shoes.jpeg",
+      "gold_category": "cities",
+      "pred_category": "people",
+      "correct": false,
+      "confidence": 0.8015,
+      "prediction_set": [
+        "people"
+      ],
+      "abstain": false,
+      "route": "auto",
+      "has_person_prob": 1.0,
+      "lighting_mood": "warm_golden",
+      "ms": 1735.8
+    },
+    {
+      "id": "photo_035",
+      "rel_path": "cities/fujifilm/Washington D.C. Lucy Bar.jpg",
+      "gold_category": "cities",
+      "pred_category": "cities",
+      "correct": true,
+      "confidence": 0.4147,
+      "prediction_set": [
+        "abstract",
+        "cities"
+      ],
+      "abstain": true,
+      "route": "review",
+      "has_person_prob": 0.9735,
+      "lighting_mood": "moody_low_light",
+      "ms": 1723.6
+    },
+    {
+      "id": "photo_036",
+      "rel_path": "cities/fujifilm/Washington D.C. Monument.jpg",
+      "gold_category": "cities",
+      "pred_category": "people",
+      "correct": false,
+      "confidence": 0.7094,
+      "prediction_set": [
+        "people"
+      ],
+      "abstain": false,
+      "route": "auto",
+      "has_person_prob": 1.0,
+      "lighting_mood": "bright_daylight",
+      "ms": 1734.9
+    },
+    {
+      "id": "photo_059",
+      "rel_path": "nature/fujifilm/Upstate NY Watkins Glen Waterfall 4 Close.JPG",
+      "gold_category": "nature",
+      "pred_category": "people",
+      "correct": false,
+      "confidence": 0.6005,
+      "prediction_set": [
+        "people"
+      ],
+      "abstain": false,
+      "route": "auto",
+      "has_person_prob": 0.9996,
+      "lighting_mood": "bright_daylight",
+      "ms": 1872.1
+    },
+    {
+      "id": "photo_060",
+      "rel_path": "nature/fujifilm/Upstate NY Watkins Glen Waterfall 4.JPG",
+      "gold_category": "nature",
+      "pred_category": "people",
+      "correct": false,
+      "confidence": 0.3531,
+      "prediction_set": [
+        "nature",
+        "people"
+      ],
+      "abstain": true,
+      "route": "review",
+      "has_person_prob": 0.9902,
+      "lighting_mood": "moody_low_light",
+      "ms": 1867.1
+    },
+    {
+      "id": "photo_061",
+      "rel_path": "nature/fujifilm/Upstate NY Watkins Glen Waterfall 5.JPG",
+      "gold_category": "nature",
+      "pred_category": "people",
+      "correct": false,
+      "confidence": 0.355,
+      "prediction_set": [
+        "nature",
+        "people"
+      ],
+      "abstain": true,
+      "route": "review",
+      "has_person_prob": 0.9961,
+      "lighting_mood": "moody_low_light",
+      "ms": 1863.2
+    },
+    {
+      "id": "photo_075",
+      "rel_path": "people/lumix/Amherst Natalie Camera.JPG",
+      "gold_category": "people",
+      "pred_category": "people",
+      "correct": true,
+      "confidence": 0.9527,
+      "prediction_set": [
+        "people"
+      ],
+      "abstain": false,
+      "route": "auto",
+      "has_person_prob": 0.9986,
+      "lighting_mood": "moody_low_light",
+      "ms": 1654.9
+    },
+    {
+      "id": "photo_076",
+      "rel_path": "people/lumix/Budapest Natalie Hair Cruise.JPG",
+      "gold_category": "people",
+      "pred_category": "people",
+      "correct": true,
+      "confidence": 0.8535,
+      "prediction_set": [
+        "people"
+      ],
+      "abstain": false,
+      "route": "auto",
+      "has_person_prob": 0.9995,
+      "lighting_mood": "moody_low_light",
+      "ms": 1670.1
+    },
+    {
+      "id": "photo_077",
+      "rel_path": "people/lumix/Budapest Natalie Stairs.JPG",
+      "gold_category": "people",
+      "pred_category": "people",
+      "correct": true,
+      "confidence": 0.84,
+      "prediction_set": [
+        "people"
+      ],
+      "abstain": false,
+      "route": "auto",
+      "has_person_prob": 1.0,
+      "lighting_mood": "moody_low_light",
+      "ms": 1661.3
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "model": "OpenCLIP ViT-B-32 (laion2b_s34b_b79k)",
+  "device": "mps",
+  "load_s": 10.82,
+  "n_train": 47,
+  "n_test": 32,
+  "test_zero_shot_acc": 0.7812,
+  "test_linear_probe_acc": 0.7188,
+  "probe_fit_ms": 73.9,
+  "embed_latency_p50_ms": 17.8,
+  "embed_latency_mean_ms": 67.4,
+  "rss_start_mb": 386.9,
+  "rss_peak_mb": 1175.7,
+  "exp01_14_photo_subset": {
+    "zero_shot_acc": 0.6429,
+    "linear_probe_acc": 0.8571
+  },
+  "per_category": {
+    "abstract": {
+      "n_test": 3,
+      "zero_shot_acc": 0.3333,
+      "linear_probe_acc": 0.6667
+    },
+    "animals": {
+      "n_test": 2,
+      "zero_shot_acc": 1.0,
+      "linear_probe_acc": 1.0
+    },
+    "cities": {
+      "n_test": 14,
+      "zero_shot_acc": 0.8571,
+      "linear_probe_acc": 0.9286
+    },
+    "nature": {
+      "n_test": 8,
+      "zero_shot_acc": 0.875,
+      "linear_probe_acc": 0.375
+    },
+    "people": {
+      "n_test": 5,
+      "zero_shot_acc": 0.6,
+      "linear_probe_acc": 0.6
+    }
+  }
+}
