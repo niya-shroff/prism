@@ -144,7 +144,7 @@ class HarnessOrchestrator:
     def execute_run(
         self,
         brief: str,
-        top_k: int = 10,
+        top_k: int | None = None,
         diversity_lambda: float = 0.78,
         use_preferences: bool = True,
     ) -> tuple[list[RankedAsset], dict]:
@@ -157,7 +157,7 @@ class HarnessOrchestrator:
             "target_k": top_k,
             "diversity_lambda": diversity_lambda,
             "max_redundancy_allowed": 0.88,
-            "min_pool_size": top_k,
+            "min_pool_size": 1 if top_k is None else min(top_k, 5),
         }
         self.store.record_run(run_id, brief, "planning", plan)
         self.store.record_step(run_id, 1, "plan", True, {"plan": plan})
@@ -235,9 +235,9 @@ class HarnessOrchestrator:
         checks = {}
         # 1. Count check
         checks["count_check"] = {
-            "passed": len(ranked) == min(plan["target_k"], len(all_ids)),
+            "passed": len(ranked) >= 1 if plan["target_k"] is None else len(ranked) == min(plan["target_k"], len(all_ids)),
             "actual": len(ranked),
-            "expected": plan["target_k"],
+            "expected": len(all_ids) if plan["target_k"] is None else plan["target_k"],
         }
         # 2. Redundancy check (Max pairwise cosine similarity)
         if len(ranked) > 1:
@@ -266,7 +266,7 @@ def curate_for_brief(
     embedder: ClipEmbedder,
     brief: str,
     *,
-    top_k: int = 10,
+    top_k: int | None = None,
     diversity_lambda: float = 0.78,
     use_preferences: bool = True,
 ) -> list[RankedAsset]:

@@ -72,6 +72,7 @@ class RankedAsset(BaseModel):
     abstain_any: bool = False
     opinions: list[SpecialistOpinion] = Field(default_factory=list)
     explanation: str = ""
+    score_breakdown: dict[str, float] = Field(default_factory=dict)
 
 
 class FeedbackEvent(BaseModel):

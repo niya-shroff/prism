@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -29,12 +30,22 @@ AUDIO_DIR = ROOT / "data" / "audio"
 CSV_PATH = ROOT / "data" / "photos_labels.csv"
 DB_PATH = ROOT / "data" / "prism.db"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+FRONTEND_DIST = ROOT / "frontend" / "dist"
 
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="PRISM Studio", version="0.3.0")
+app = FastAPI(title="PRISM Studio", version="0.4.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.mount("/photos", StaticFiles(directory=str(PHOTOS_DIR)), name="photos")
 app.mount("/audio", StaticFiles(directory=str(AUDIO_DIR)), name="audio")
+if (FRONTEND_DIST / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="frontend_assets")
 
 _store: Optional[PrismStore] = None
 _embedder: Optional[ClipEmbedder] = None
@@ -56,7 +67,7 @@ def get_embedder() -> ClipEmbedder:
 
 class CurateRequest(BaseModel):
     brief: str
-    top_k: int = 10
+    top_k: Optional[int] = None
     diversity_lambda: float = 0.78
     use_preferences: bool = True
 
@@ -70,6 +81,8 @@ class MoodboardRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> FileResponse:
+    if (FRONTEND_DIST / "index.html").exists():
+        return FileResponse(FRONTEND_DIST / "index.html")
     return FileResponse(STATIC_DIR / "index.html")
 
 
