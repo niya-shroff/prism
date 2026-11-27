@@ -1,10 +1,13 @@
-"""Deterministic MVP pipeline: ingest photos, compute embeddings & specialist opinions, curate."""
+"""Multi-agent orchestration and verification pipeline (inspired by gemma-harness)."""
 
 from __future__ import annotations
 
 import csv
 import time
+import uuid
 from pathlib import Path
+
+import numpy as np
 
 from prism.agents.photography import run_specialists_parallel
 from prism.aggregator.ranker import rank_for_brief
@@ -131,6 +134,133 @@ def run_clip_specialists(
     return updated
 
 
+class HarnessOrchestrator:
+    """State-machine orchestrator with deterministic checks, verification, and recovery."""
+
+    def __init__(self, store: PrismStore, embedder: ClipEmbedder):
+        self.store = store
+        self.embedder = embedder
+
+    def execute_run(
+        self,
+        brief: str,
+        top_k: int = 10,
+        diversity_lambda: float = 0.78,
+        use_preferences: bool = True,
+    ) -> tuple[list[RankedAsset], dict]:
+        run_id = f"run_{uuid.uuid4().hex[:10]}"
+        t_start = time.perf_counter()
+
+        # Step 1: Planning
+        plan = {
+            "brief": brief,
+            "target_k": top_k,
+            "diversity_lambda": diversity_lambda,
+            "max_redundancy_allowed": 0.88,
+            "min_pool_size": top_k,
+        }
+        self.store.record_run(run_id, brief, "planning", plan)
+        self.store.record_step(run_id, 1, "plan", True, {"plan": plan})
+
+        # Step 2: Late Preconditions Check
+        assets = self.store.list_assets()
+        ids, vecs = self.store.load_embeddings(self.embedder.model_name)
+        preconditions_met = len(ids) >= plan["min_pool_size"] and vecs.shape[0] > 0
+        self.store.record_step(
+            run_id, 2, "late_checks", preconditions_met,
+            {"available_assets": len(assets), "embedded_assets": len(ids)}
+        )
+        if not preconditions_met:
+            self.store.update_run(run_id, "failed", {"error": "Insufficient asset pool"})
+            return [], {"status": "failed", "run_id": run_id}
+
+        # Step 3: Execution
+        asset_map = {a.id: a for a in assets}
+        ordered_assets = [asset_map[aid] for aid in ids if aid in asset_map]
+        brief_emb = self.embedder.encode_text([brief])[0]
+        opinions_by_id = {a.id: self.store.get_opinions(a.id) for a in ordered_assets}
+        taste_vec = PreferenceManager(self.store, self.embedder.model_name).active_taste_vector() if use_preferences else None
+
+        ranked = rank_for_brief(
+            ordered_assets,
+            vecs,
+            brief_emb,
+            opinions_by_id,
+            top_k=top_k,
+            diversity_lambda=diversity_lambda,
+            taste_vector=taste_vec,
+        )
+        self.store.record_step(
+            run_id, 3, "execute", True,
+            {"ranked_count": len(ranked), "top_score": ranked[0].final_score if ranked else 0.0}
+        )
+
+        # Step 4: Deterministic Verification (Clean-context inspector)
+        verifications = self._verify(ranked, ids, vecs, plan)
+        all_passed = all(v["passed"] for v in verifications.values())
+        self.store.record_step(run_id, 4, "verify", all_passed, {"verifications": verifications})
+
+        # Step 5: Recovery (if verification failed)
+        recovered = False
+        if not all_passed:
+            # Recovery strategy: adjust diversity lambda and re-rank
+            recovered_lambda = max(0.40, diversity_lambda - 0.25)
+            ranked = rank_for_brief(
+                ordered_assets,
+                vecs,
+                brief_emb,
+                opinions_by_id,
+                top_k=top_k,
+                diversity_lambda=recovered_lambda,
+                taste_vector=taste_vec,
+            )
+            verifications = self._verify(ranked, ids, vecs, plan)
+            recovered = all(v["passed"] for v in verifications.values())
+            self.store.record_step(run_id, 5, "recover", recovered, {"recovered_lambda": recovered_lambda})
+
+        # Step 6: Goal Check & Remember
+        status = "completed" if (all_passed or recovered) else "imperfect"
+        run_summary = {
+            "run_id": run_id,
+            "status": status,
+            "verifications": verifications,
+            "duration_ms": round((time.perf_counter() - t_start) * 1000.0, 2),
+            "result_count": len(ranked),
+        }
+        self.store.update_run(run_id, status, run_summary)
+        return ranked, run_summary
+
+    def _verify(self, ranked: list[RankedAsset], all_ids: list[str], vecs: np.ndarray, plan: dict) -> dict:
+        """Deterministic checks inspired by gemma-harness."""
+        checks = {}
+        # 1. Count check
+        checks["count_check"] = {
+            "passed": len(ranked) == min(plan["target_k"], len(all_ids)),
+            "actual": len(ranked),
+            "expected": plan["target_k"],
+        }
+        # 2. Redundancy check (Max pairwise cosine similarity)
+        if len(ranked) > 1:
+            id_to_idx = {aid: i for i, aid in enumerate(all_ids)}
+            sel_vecs = np.stack([vecs[id_to_idx[r.asset.id]] for r in ranked if r.asset.id in id_to_idx])
+            sim_matrix = sel_vecs @ sel_vecs.T
+            np.fill_diagonal(sim_matrix, 0.0)
+            max_redundancy = float(sim_matrix.max())
+            checks["redundancy_check"] = {
+                "passed": max_redundancy <= plan["max_redundancy_allowed"],
+                "max_similarity": round(max_redundancy, 4),
+                "threshold": plan["max_redundancy_allowed"],
+            }
+        else:
+            checks["redundancy_check"] = {"passed": True, "max_similarity": 0.0}
+
+        # 3. Grounding check: verify every ranked asset has specialist opinions
+        has_opinions = all(len(r.opinions) >= 2 for r in ranked)
+        checks["grounding_check"] = {"passed": has_opinions}
+
+        return checks
+
+
 def curate_for_brief(
     store: PrismStore,
     embedder: ClipEmbedder,
@@ -140,22 +270,12 @@ def curate_for_brief(
     diversity_lambda: float = 0.78,
     use_preferences: bool = True,
 ) -> list[RankedAsset]:
-    assets = store.list_assets()
-    asset_map = {a.id: a for a in assets}
-    ids, vecs = store.load_embeddings(embedder.model_name)
-    ordered_assets = [asset_map[aid] for aid in ids if aid in asset_map]
-    if not ordered_assets:
-        return []
-
-    brief_emb = embedder.encode_text([brief])[0]
-    opinions_by_id = {a.id: store.get_opinions(a.id) for a in ordered_assets}
-    taste_vec = PreferenceManager(store, embedder.model_name).active_taste_vector() if use_preferences else None
-    return rank_for_brief(
-        ordered_assets,
-        vecs,
-        brief_emb,
-        opinions_by_id,
+    """Execute curation using the HarnessOrchestrator."""
+    orchestrator = HarnessOrchestrator(store, embedder)
+    ranked, _ = orchestrator.execute_run(
+        brief,
         top_k=top_k,
         diversity_lambda=diversity_lambda,
-        taste_vector=taste_vec,
+        use_preferences=use_preferences,
     )
+    return ranked

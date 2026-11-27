@@ -10,7 +10,7 @@
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
     header { padding:18px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
     header h1 { margin:0; font-size:20px; letter-spacing:0.6px; }
-    .tabs { display:flex; gap:8px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
     .tab { padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-size:13px; font-weight:600; }
     .tab.active { background:var(--accent); color:#09111d; border-color:var(--accent); }
     main { max-width:1320px; margin:0 auto; padding:22px 28px; }
@@ -32,14 +32,16 @@
     .badge { padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--border); color:var(--muted); }
     .badge.subj { color:#c297ff; border-color:rgba(194,151,255,0.35); }
     .badge.warn { color:var(--warn); border-color:rgba(210,153,34,0.45); }
+    .badge.ok { color:var(--ok); border-color:rgba(63,185,80,0.45); }
     .ops { font-size:12px; color:var(--muted); line-height:1.45; }
     .actions { display:flex; gap:8px; margin-top:auto; padding-top:8px; }
     .actions button { flex:1; }
     .hidden { display:none; }
-    table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:20px; }
     th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); font-size:13px; }
     th { color:var(--muted); font-weight:600; }
     #status { color:var(--muted); font-size:13px; margin-bottom:16px; }
+    .audio-panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:20px; display:flex; flex-direction:column; gap:12px; }
   </style>
 </head>
 <body>
@@ -49,15 +51,18 @@
     </div>
     <div class="tabs">
       <button class="tab active" onclick="showTab('curate', this)">Curate Brief</button>
+      <button class="tab" onclick="showTab('moodboard', this)">Moodboard</button>
       <button class="tab" onclick="showTab('collection', this)">Collection</button>
       <button class="tab" onclick="showTab('preferences', this)">Preferences</button>
       <button class="tab" onclick="showTab('benchmarks', this)">Benchmarks</button>
+      <button class="tab" onclick="showTab('runs', this)">Runs & Verification</button>
     </div>
   </header>
 
   <main>
     <div id="status">Ready.</div>
 
+    <!-- Tab: Curate -->
     <section id="tab-curate">
       <div class="bar">
         <input id="brief" type="text" value="Find 10 photographs that feel cinematic, atmospheric and melancholic. Prioritize interesting lighting and strong composition." />
@@ -70,6 +75,29 @@
       <div id="curate-grid" class="grid"></div>
     </section>
 
+    <!-- Tab: Moodboard -->
+    <section id="tab-moodboard" class="hidden">
+      <div class="bar">
+        <input id="mb-brief" type="text" value="Tranquil forest waterfalls and atmospheric moody nature" />
+        <label>Photos <input id="mb-topk" type="number" value="6" min="2" max="12" style="width:60px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;" /></label>
+        <button class="btn" onclick="createMoodboard()">Generate Multimodal Moodboard</button>
+      </div>
+      <div id="mb-audio-container" class="hidden audio-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h3 id="mb-audio-title" style="margin:0 0 6px 0;font-size:16px;">Synchronized Soundtrack</h3>
+            <div id="mb-narrative" style="color:var(--muted);font-size:13px;max-width:700px;"></div>
+          </div>
+          <div>
+            <span id="mb-harmony-badge" class="badge ok" style="font-size:13px;padding:6px 12px;">Harmony 0.00</span>
+          </div>
+        </div>
+        <audio id="mb-player" controls style="width:100%;margin-top:8px;"></audio>
+      </div>
+      <div id="mb-grid" class="grid"></div>
+    </section>
+
+    <!-- Tab: Collection -->
     <section id="tab-collection" class="hidden">
       <div class="bar">
         <select id="filter-cat" onchange="loadCollection()">
@@ -90,6 +118,7 @@
       <div id="collection-grid" class="grid"></div>
     </section>
 
+    <!-- Tab: Preferences -->
     <section id="tab-preferences" class="hidden">
       <div class="bar">
         <button class="btn" onclick="trainPrefs()">Train Taste Profile from Feedback</button>
@@ -98,11 +127,21 @@
       <div id="pref-content"></div>
     </section>
 
+    <!-- Tab: Benchmarks -->
     <section id="tab-benchmarks" class="hidden">
       <div class="bar">
-        <button class="btn" onclick="runBench()">Run Phase 3 Benchmark (Zero-Shot vs Balanced Linear Probe)</button>
+        <button class="btn" onclick="runBench()">Run Phase 3 Benchmark</button>
+        <button class="btn ghost" onclick="runResearchSuite()">Run Architecture A-F Research Suite</button>
       </div>
       <div id="bench-content"></div>
+    </section>
+
+    <!-- Tab: Runs & Verification -->
+    <section id="tab-runs" class="hidden">
+      <div class="bar">
+        <button class="btn ghost" onclick="loadRuns()">Refresh Run Audits</button>
+      </div>
+      <div id="runs-content"></div>
     </section>
   </main>
 
@@ -114,6 +153,7 @@
       el.classList.add("active");
       if (name === "collection") loadCollection();
       if (name === "preferences") loadPrefs();
+      if (name === "runs") loadRuns();
     }
 
     function setStatus(msg) { document.getElementById("status").textContent = msg; }
@@ -169,6 +209,43 @@
       });
     }
 
+    async function createMoodboard() {
+      const brief = document.getElementById("mb-brief").value;
+      const top_k = parseInt(document.getElementById("mb-topk").value, 10) || 6;
+      setStatus("Curating multimodal moodboard...");
+      const r = await fetch("/api/moodboard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief, top_k })
+      });
+      const d = await r.json();
+      setStatus(`Moodboard created: harmony score ${d.harmony_score.toFixed(2)}.`);
+
+      const audioContainer = document.getElementById("mb-audio-container");
+      audioContainer.classList.remove("hidden");
+      document.getElementById("mb-audio-title").textContent = `Track: ${d.selected_audio.rel_path}`;
+      document.getElementById("mb-narrative").textContent = d.narrative;
+      document.getElementById("mb-harmony-badge").textContent = `Harmony ${d.harmony_score.toFixed(2)}`;
+
+      const player = document.getElementById("mb-player");
+      player.src = "/" + d.selected_audio.rel_path;
+
+      const grid = document.getElementById("mb-grid");
+      grid.innerHTML = "";
+      d.curated_photos.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="/photos/${encodeURI(item.rel_path)}" alt="${item.id}" />
+          <div class="body">
+            <div class="row"><span>#${idx + 1} · ${item.rel_path}</span><span class="score">${item.score.toFixed(3)}</span></div>
+            <div class="ops">${item.explanation}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
     async function loadCollection() {
       const cat = document.getElementById("filter-cat").value;
       const orient = document.getElementById("filter-orient").value;
@@ -209,7 +286,7 @@
       const r = await fetch("/api/preferences/train", { method: "POST" });
       const d = await r.json();
       if (!r.ok) { setStatus(d.detail || "Training failed"); return; }
-      setStatus(`Trained preference version v${d.version} (${d.n_accept} accept, ${d.n_reject} reject).`);
+      setStatus(`Trained preference version v${d.version} (${d.n_accept} accept, ${d.n_reject} reject, pairwise acc=${d.pairwise_acc || 'N/A'}).`);
       loadPrefs();
     }
 
@@ -217,9 +294,9 @@
       const r = await fetch("/api/feedback");
       const d = await r.json();
       const el = document.getElementById("pref-content");
-      let html = "<h3>Preference Versions</h3><table><tr><th>Version</th><th>Accepts</th><th>Rejects</th><th>Active</th><th>Created</th><th>Action</th></tr>";
+      let html = "<h3>Preference Versions</h3><table><tr><th>Version</th><th>Accepts</th><th>Rejects</th><th>Pairwise Acc</th><th>Active</th><th>Created</th><th>Action</th></tr>";
       d.versions.forEach(v => {
-        html += `<tr><td>v${v.version}</td><td>${v.n_accept}</td><td>${v.n_reject}</td><td>${v.active ? 'YES' : 'no'}</td><td>${v.created_at}</td><td><button class="btn ghost" onclick="rollback(${v.version})">Activate</button></td></tr>`;
+        html += `<tr><td>v${v.version}</td><td>${v.n_accept}</td><td>${v.n_reject}</td><td>${v.pairwise_acc !== null ? (v.pairwise_acc * 100).toFixed(1) + '%' : 'N/A'}</td><td>${v.active ? 'YES' : 'no'}</td><td>${v.created_at}</td><td><button class="btn ghost" onclick="rollback(${v.version})">Activate</button></td></tr>`;
       });
       html += "</table><h3 style='margin-top:20px;'>Recent Feedback Events</h3><table><tr><th>ID</th><th>Asset</th><th>Action</th><th>Brief</th><th>Time</th></tr>";
       d.events.forEach(e => {
@@ -246,6 +323,33 @@
       });
       html += "</table>";
       document.getElementById("bench-content").innerHTML = html;
+    }
+
+    async function runResearchSuite() {
+      setStatus("Running Phase 7 Architecture A-F Research Suite...");
+      const r = await fetch("/api/research/evaluate", { method: "POST" });
+      const d = await r.json();
+      setStatus(`Research evaluation complete in ${d.total_suite_time_s}s.`);
+      let html = "<h3>Architecture A-F Quantitative Benchmark</h3><table><tr><th>Arch</th><th>Model</th><th>Accuracy</th><th>ECE</th><th>Brier</th><th>Latency</th><th>Peak RAM</th></tr>";
+      d.architectures.forEach(a => {
+        html += `<tr><td><b>Arch ${a.id}</b></td><td>${a.name}<br><small style="color:var(--muted);">${a.description}</small></td><td><b>${(a.accuracy * 100).toFixed(1)}%</b></td><td>${a.ece}</td><td>${a.brier}</td><td>${a.latency_ms.toFixed(2)} ms</td><td>${a.peak_ram_mb} MB</td></tr>`;
+      });
+      html += "</table>";
+      document.getElementById("bench-content").innerHTML = html;
+    }
+
+    async function loadRuns() {
+      const r = await fetch("/api/runs");
+      const d = await r.json();
+      const el = document.getElementById("runs-content");
+      let html = "<h3>Orchestration Runs & Verification Audits</h3><table><tr><th>Run ID</th><th>Status</th><th>Brief</th><th>Verification Checks</th><th>Time</th></tr>";
+      d.runs.forEach(run => {
+        const v = JSON.parse(run.verification_json || "{}");
+        const checks = Object.keys(v.verifications || {}).map(k => `${k}: ${v.verifications[k].passed ? 'PASSED' : 'FLAGGED'}`).join(", ");
+        html += `<tr><td><code>${run.run_id}</code></td><td><span class="badge ${run.status === 'completed' ? 'ok' : 'warn'}">${run.status}</span></td><td>${run.brief}</td><td>${checks || 'N/A'}</td><td>${run.created_at}</td></tr>`;
+      });
+      html += "</table>";
+      el.innerHTML = html;
     }
   </script>
 </body>

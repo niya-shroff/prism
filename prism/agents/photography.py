@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from prism.core.schemas import Asset, SpecialistOpinion
+from prism.core.schemas import Asset, DecisionResult, SpecialistOpinion
 from prism.decision.clip_engine import ClipDecisionEngine
 from prism.perception.embeddings import ClipEmbedder
 
@@ -20,6 +20,20 @@ MOOD_QUESTION = {
             "joyful_vibrant": "warm, joyful, lively, celebratory, or energetic mood",
             "serene_minimal": "calm, peaceful, serene, minimal, or meditative mood",
             "dramatic_tense": "dramatic, high-contrast, moody, mysterious, or intense mood",
+        },
+    }
+}
+
+SUBJECT_QUESTION = {
+    "subject": {
+        "type": "choice",
+        "instructions": "Primary visual subject matter",
+        "criteria": {
+            "people": "one or more people, portraits, or candid human subjects",
+            "nature": "natural landscapes, waterfalls, mountains, forests, or plants",
+            "cities": "urban streets, buildings, bridges, or architecture",
+            "animals": "wildlife, birds, or domestic animals",
+            "abstract": "abstract patterns, reflections, textures, or minimalist geometry",
         },
     }
 }
@@ -90,16 +104,72 @@ def mood_specialist(asset: Asset, image_path: str, image_emb: np.ndarray, engine
     )
 
 
+def subject_specialist(asset: Asset, image_path: str, image_emb: np.ndarray, engine: ClipDecisionEngine) -> SpecialistOpinion:
+    """Subjective subject classification specialist using OpenCLIP probes."""
+    t0 = time.perf_counter()
+    res = engine.decide_image(image_path, SUBJECT_QUESTION, image_emb=image_emb)["subject"]
+    return SpecialistOpinion(
+        specialist_name="SubjectSpecialist",
+        is_subjective=True,
+        summary=f"{res.choice} ({res.raw_confidence:.2f})",
+        decisions={"subject": res},
+        confidence=res.raw_confidence,
+        abstain=res.abstain,
+        latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+    )
+
+
+def visual_art_director(
+    asset: Asset,
+    opinions: list[SpecialistOpinion],
+    brief_similarity: float,
+) -> SpecialistOpinion:
+    """Synthesizes specialist opinions into an evidence-grounded artistic critique."""
+    t0 = time.perf_counter()
+    op_map = {op.specialist_name: op for op in opinions}
+    light = op_map.get("LightingSpecialist")
+    comp = op_map.get("CompositionSpecialist")
+    mood = op_map.get("MoodSpecialist")
+    subj = op_map.get("SubjectSpecialist")
+
+    critique_parts = []
+    if subj and not subj.abstain:
+        critique_parts.append(f"Primary subject identified as {subj.summary}")
+    if comp and not comp.abstain:
+        critique_parts.append(f"Framing is {comp.summary}")
+    if light and not light.abstain:
+        critique_parts.append(f"Lighting atmosphere shows {light.summary}")
+    if mood and not mood.abstain:
+        critique_parts.append(f"Evokes a {mood.summary} aesthetic")
+
+    summary = "; ".join(critique_parts) if critique_parts else "Evaluated by multi-agent ensemble"
+    conf = float(np.mean([op.confidence for op in opinions if not op.abstain])) if opinions else 0.5
+    abstain_any = any(op.abstain for op in opinions)
+
+    return SpecialistOpinion(
+        specialist_name="VisualArtDirector",
+        is_subjective=True,
+        summary=summary,
+        confidence=round(conf, 4),
+        abstain=abstain_any,
+        latency_ms=round((time.perf_counter() - t0) * 1000.0, 3),
+    )
+
+
 def run_specialists_parallel(
     asset: Asset,
     image_path: str,
     image_emb: np.ndarray,
     embedder: ClipEmbedder,
 ) -> list[SpecialistOpinion]:
-    """Execute independent specialists in parallel for a single asset."""
+    """Execute independent specialists in parallel for a single asset, then synthesize via VisualArtDirector."""
     engine = ClipDecisionEngine(embedder=embedder)
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         f_light = pool.submit(lighting_specialist, asset)
         f_comp = pool.submit(composition_specialist, asset)
         f_mood = pool.submit(mood_specialist, asset, image_path, image_emb, engine)
-        return [f_light.result(), f_comp.result(), f_mood.result()]
+        f_subj = pool.submit(subject_specialist, asset, image_path, image_emb, engine)
+        base_ops = [f_light.result(), f_comp.result(), f_mood.result(), f_subj.result()]
+
+    director_op = visual_art_director(asset, base_ops, brief_similarity=0.5)
+    return base_ops + [director_op]

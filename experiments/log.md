@@ -41,3 +41,23 @@ Fitting `laya.Agent(vegaml=True).fit()` on the 47 `train` photos in `data/photos
 ### Observations
 1. **Speed & embeddings:** OpenCLIP on MPS embeds an image in `17.8 ms` p50 and gives 512-d vectors usable for similarity search, clustering, and zero-shot text-image matching.
 2. **Class-imbalance effect in unweighted linear probe:** Because `cities` had 20 training rows vs 11 for `nature` and 4 for `abstract`/`animals`, the unweighted probe dropped `nature` from `87.5%` to `37.5%` on the full 32-photo test set while boosting `abstract` (`33.3% -> 66.7%`) and `cities` (`85.7% -> 92.9%`). Future probes in PRISM should use class-balanced weighting (`weight` per class).
+
+---
+
+## Experiment 3: Hybrid Multimodal vs Text/Metadata Decision Comparison
+- **Date:** 2026-11-27
+- **Script:** `experiments/exp03_hybrid_comparison.py`
+- **Results file:** `experiments/exp03_results.json`
+- **Environment:** Apple M4 Pro (24 GB), Python 3.12 (`uv`), OpenCLIP ViT-B-32 on `mps`
+
+### Measured Results
+- **Architecture B (OpenCLIP Zero-Shot, Vision Only):** Accuracy = `78.12%`, ECE = `0.1722`, Brier = `0.3199`
+- **Architecture A (Objective Metadata Classifier, EXIF/Pixels Only):** Accuracy = `21.88%`, ECE = `0.4468`, Brier = `1.0908`
+- **Architecture C (Hybrid Fused Head, CLIP Vision + Metadata):** Accuracy = `65.62%`, ECE = `0.2012`, Brier = `0.4909`
+- **Architecture D (WiSE-FT Residual Decision Head, Zero-Shot Prior + Adapted Delta):** Accuracy = `81.25%`, ECE = `0.1875`, Brier = `0.3630`
+- **Peak RSS Memory:** `1,369.3 MB` (start `373.9 MB`)
+
+### Observations
+1. **WiSE-FT residual head surpasses zero-shot:** Retaining the zero-shot text projection matrix as an unpenalized anchor prior and training a residual delta head with L2 regularization elevates held-out accuracy from `78.12%` to `81.25%`.
+2. **Pure objective metadata failure:** Deterministic pixel/EXIF metrics alone achieve only `21.88%` (near random chance), confirming the foundational epistemic principle of PRISM: objective low-level features alone cannot determine artistic/semantic categories without semantic visual embeddings.
+

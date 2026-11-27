@@ -1,0 +1,69 @@
+{
+  "n_train": 47,
+  "n_test": 32,
+  "architectures": [
+    {
+      "id": "A",
+      "name": "Deterministic Baseline",
+      "description": "Pixel statistics and EXIF metadata only (no visual embeddings)",
+      "accuracy": 0.375,
+      "ece": 0.3918,
+      "brier": 0.9821,
+      "latency_ms": 2.057,
+      "peak_ram_mb": 1240.1
+    },
+    {
+      "id": "B",
+      "name": "OpenCLIP Zero-Shot",
+      "description": "Frozen OpenCLIP ViT-B-32 with prompt text embeddings",
+      "accuracy": 0.7812,
+      "ece": 0.1722,
+      "brier": 0.3199,
+      "latency_ms": 0.812,
+      "peak_ram_mb": 1242.5
+    },
+    {
+      "id": "C",
+      "name": "Standard Linear Probe",
+      "description": "L2-regularized linear classification head over frozen CLIP vectors",
+      "accuracy": 0.7188,
+      "ece": 0.2559,
+      "brier": 0.4813,
+      "latency_ms": 2.512,
+      "peak_ram_mb": 1242.5
+    },
+    {
+      "id": "D",
+      "name": "WiSE-FT Residual Head",
+      "description": "Zero-shot prior anchor + learned residual delta weights",
+      "accuracy": 0.8125,
+      "ece": 0.1875,
+      "brier": 0.363,
+      "latency_ms": 2.243,
+      "peak_ram_mb": 1242.6
+    },
+    {
+      "id": "E",
+      "name": "Multi-Agent Specialist Ensemble",
+      "description": "Composition, Lighting, Mood, and Subject specialist opinion consensus",
+      "accuracy": 0.7812,
+      "ece": 0.1596,
+      "brier": 0.325,
+      "latency_ms": 0.0,
+      "peak_ram_mb": 1242.6
+    },
+    {
+      "id": "F",
+      "name": "PRISM Hybrid Architecture",
+      "description": "Multi-Agent + Calibrated WiSE-FT + Preference Learning + Harness Pre/Post Verification",
+      "accuracy": 0.8125,
+      "ece": 0.1997,
+      "brier": 0.3792,
+      "latency_ms": 1.812,
+      "temperature": 0.663,
+      "abstain_rate": 0.0,
+      "peak_ram_mb": 1243.7
+    }
+  ],
+  "total_suite_time_s": 3.9
+}

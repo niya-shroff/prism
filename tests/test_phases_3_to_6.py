@@ -45,7 +45,7 @@ def main() -> None:
     embedder = ClipEmbedder()
     bench = run_benchmark(store, embedder, CSV_PATH)
     print("Phase 3 benchmark:", bench)
-    assert len(bench["models"]) == 2
+    assert len(bench["models"]) >= 4
 
     pm = PreferenceManager(store)
     res = pm.train_from_feedback()
@@ -60,7 +60,24 @@ def main() -> None:
     assert client.get("/api/assets?category=nature").json()["count"] == 19
     cur = client.post("/api/curate", json={"brief": "moody city architecture at dusk", "top_k": 5})
     assert cur.status_code == 200 and cur.json()["count"] == 5
-    print("Studio FastAPI routes PASSED.")
+
+    audio_res = client.get("/api/audio")
+    assert audio_res.status_code == 200 and audio_res.json()["count"] >= 4
+
+    mb_res = client.post("/api/moodboard", json={"brief": "cinematic moody rain", "top_k": 4})
+    assert mb_res.status_code == 200
+    mb_data = mb_res.json()
+    assert mb_data["harmony_score"] > 0.0
+    assert len(mb_data["curated_photos"]) == 4
+    assert "rel_path" in mb_data["selected_audio"]
+
+    runs_res = client.get("/api/runs")
+    assert runs_res.status_code == 200 and runs_res.json()["count"] >= 1
+
+    research_res = client.post("/api/research/evaluate")
+    assert research_res.status_code == 200
+    assert len(research_res.json()["architectures"]) == 6
+    print("Studio FastAPI routes (including Audio, Moodboard, Runs, and Architecture A-F Research) PASSED.")
 
 
 if __name__ == "__main__":

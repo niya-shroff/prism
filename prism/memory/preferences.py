@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as np
+import torch
+import torch.nn as nn
+import torch.optim as optim
 
 from prism.memory.store import PrismStore
 
@@ -28,14 +31,20 @@ class PreferenceManager:
                 n_accept INTEGER NOT NULL,
                 n_reject INTEGER NOT NULL,
                 taste_vector BLOB NOT NULL,
+                pairwise_acc REAL,
                 active INTEGER NOT NULL DEFAULT 1,
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
             """
         )
+        try:
+            self.store.conn.execute("ALTER TABLE preference_versions ADD COLUMN pairwise_acc REAL")
+        except sqlite3.OperationalError:
+            pass
         self.store.conn.commit()
 
-    def train_from_feedback(self) -> Optional[dict]:
+    def train_from_feedback(self, optimize_margin: bool = True) -> Optional[dict]:
+        """Train or update user preference taste vector from recorded feedback events."""
         events = self.store.list_feedback(limit=1000)
         accept_ids = {e["asset_id"] for e in events if e["action"] == "accept"}
         reject_ids = {e["asset_id"] for e in events if e["action"] == "reject"}
@@ -51,22 +60,57 @@ class PreferenceManager:
             return None
 
         dim = vecs.shape[1]
-        taste = np.zeros((dim,), dtype=np.float32)
-        if pos:
-            taste += np.mean(np.stack(pos), axis=0)
-        if neg:
-            taste -= 0.5 * np.mean(np.stack(neg), axis=0)
-        norm = float(np.linalg.norm(taste))
-        if norm > 1e-8:
-            taste = taste / norm
+        if optimize_margin and pos and neg:
+            # Pairwise margin ranking optimization (Bradley-Terry / Margin Rank Loss)
+            pos_t = torch.from_numpy(np.stack(pos)).float()
+            neg_t = torch.from_numpy(np.stack(neg)).float()
+            w = nn.Parameter(torch.zeros(dim, dtype=torch.float32))
+            opt = optim.Adam([w], lr=0.05, weight_decay=1e-2)
+
+            for _ in range(200):
+                opt.zero_grad()
+                pos_scores = pos_t @ w
+                neg_scores = neg_t @ w
+                # Margin ranking: pos should be ranked above neg by at least margin 0.5
+                diff = pos_scores.unsqueeze(1) - neg_scores.unsqueeze(0)
+                loss = torch.relu(0.5 - diff).mean() + 0.01 * (w ** 2).sum()
+                loss.backward()
+                opt.step()
+
+            w_np = w.detach().numpy()
+            norm = float(np.linalg.norm(w_np))
+            taste = w_np / max(norm, 1e-8)
+        else:
+            # Centroid difference fallback
+            taste = np.zeros((dim,), dtype=np.float32)
+            if pos:
+                taste += np.mean(np.stack(pos), axis=0)
+            if neg:
+                taste -= 0.5 * np.mean(np.stack(neg), axis=0)
+            norm = float(np.linalg.norm(taste))
+            if norm > 1e-8:
+                taste = taste / norm
+
+        # Compute pairwise ranking accuracy if both pos and neg exist
+        pairwise_acc = None
+        if pos and neg:
+            pos_sc = np.stack(pos) @ taste
+            neg_sc = np.stack(neg) @ taste
+            diff = pos_sc[:, np.newaxis] > neg_sc[np.newaxis, :]
+            pairwise_acc = round(float(diff.mean()), 4)
 
         self.store.conn.execute("UPDATE preference_versions SET active = 0")
         cur = self.store.conn.execute(
-            "INSERT INTO preference_versions (n_accept, n_reject, taste_vector, active) VALUES (?, ?, ?, 1)",
-            (len(pos), len(neg), taste.astype(np.float32).tobytes()),
+            "INSERT INTO preference_versions (n_accept, n_reject, taste_vector, pairwise_acc, active) VALUES (?, ?, ?, ?, 1)",
+            (len(pos), len(neg), taste.astype(np.float32).tobytes(), pairwise_acc),
         )
         self.store.conn.commit()
-        return {"version": int(cur.lastrowid), "n_accept": len(pos), "n_reject": len(neg)}
+        return {
+            "version": int(cur.lastrowid),
+            "n_accept": len(pos),
+            "n_reject": len(neg),
+            "pairwise_acc": pairwise_acc,
+        }
 
     def active_taste_vector(self) -> Optional[np.ndarray]:
         row = self.store.conn.execute(
@@ -78,7 +122,7 @@ class PreferenceManager:
 
     def list_versions(self) -> list[dict]:
         rows = self.store.conn.execute(
-            "SELECT version, n_accept, n_reject, active, created_at FROM preference_versions ORDER BY version DESC"
+            "SELECT version, n_accept, n_reject, pairwise_acc, active, created_at FROM preference_versions ORDER BY version DESC"
         ).fetchall()
         return [dict(r) for r in rows]
 

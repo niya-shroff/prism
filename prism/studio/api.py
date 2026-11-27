@@ -1,4 +1,4 @@
-"""FastAPI server for PRISM Studio (Photography Curator, Preferences, and Benchmarks)."""
+"""FastAPI server for PRISM Studio (Photography Curator, Preferences, Audio, and Benchmarks)."""
 
 from __future__ import annotations
 
@@ -12,19 +12,25 @@ from pydantic import BaseModel
 
 from prism.core.schemas import FeedbackEvent
 from prism.evaluation.benchmark import run_benchmark
+from prism.evaluation.research_suite import run_architecture_suite
 from prism.memory.preferences import PreferenceManager
 from prism.memory.store import PrismStore
+from prism.orchestrator.moodboard import curate_multimodal_moodboard, ensure_demo_audio_library
 from prism.orchestrator.pipeline import curate_for_brief, ingest_from_csv, run_clip_specialists
 from prism.perception.embeddings import ClipEmbedder
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PHOTOS_DIR = ROOT / "data" / "photos"
+AUDIO_DIR = ROOT / "data" / "audio"
 CSV_PATH = ROOT / "data" / "photos_labels.csv"
 DB_PATH = ROOT / "data" / "prism.db"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
-app = FastAPI(title="PRISM Studio", version="0.2.0")
+AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+
+app = FastAPI(title="PRISM Studio", version="0.3.0")
 app.mount("/photos", StaticFiles(directory=str(PHOTOS_DIR)), name="photos")
+app.mount("/audio", StaticFiles(directory=str(AUDIO_DIR)), name="audio")
 
 _store: Optional[PrismStore] = None
 _embedder: Optional[ClipEmbedder] = None
@@ -51,6 +57,13 @@ class CurateRequest(BaseModel):
     use_preferences: bool = True
 
 
+class MoodboardRequest(BaseModel):
+    brief: str
+    top_k: int = 6
+    diversity_lambda: float = 0.78
+    use_preferences: bool = True
+
+
 @app.get("/", response_class=HTMLResponse)
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
@@ -59,7 +72,13 @@ def index() -> FileResponse:
 @app.get("/api/health")
 def health() -> dict:
     store = get_store()
-    return {"status": "ok", "assets": len(store.list_assets()), "feedback": len(store.list_feedback())}
+    return {
+        "status": "ok",
+        "assets": len(store.list_assets()),
+        "audio_tracks": len(store.list_audio_assets()),
+        "feedback": len(store.list_feedback()),
+        "runs": len(store.list_runs()),
+    }
 
 
 @app.get("/api/assets")
@@ -83,6 +102,7 @@ def ingest() -> dict:
     emb = get_embedder()
     n = ingest_from_csv(store, PHOTOS_DIR, CSV_PATH, embedder=emb)
     t = run_clip_specialists(store, PHOTOS_DIR, emb)
+    ensure_demo_audio_library(store, AUDIO_DIR)
     return {"ingested": n, "tagged": t}
 
 
@@ -102,6 +122,48 @@ def curate(req: CurateRequest) -> dict:
         use_preferences=req.use_preferences,
     )
     return {"brief": req.brief, "count": len(ranked), "results": [r.model_dump() for r in ranked]}
+
+
+@app.get("/api/audio")
+def list_audio() -> dict:
+    store = get_store()
+    tracks = ensure_demo_audio_library(store, AUDIO_DIR)
+    return {"count": len(tracks), "tracks": tracks}
+
+
+@app.post("/api/moodboard")
+def moodboard(req: MoodboardRequest) -> dict:
+    if not req.brief.strip():
+        raise HTTPException(status_code=400, detail="brief must not be empty")
+    store = get_store()
+    if not store.list_assets():
+        ingest()
+    ranked = curate_for_brief(
+        store,
+        get_embedder(),
+        req.brief,
+        top_k=req.top_k,
+        diversity_lambda=req.diversity_lambda,
+        use_preferences=req.use_preferences,
+    )
+    mb = curate_multimodal_moodboard(store, ranked, req.brief, AUDIO_DIR)
+    return mb.model_dump()
+
+
+@app.get("/api/runs")
+def list_runs() -> dict:
+    store = get_store()
+    runs = store.list_runs()
+    return {"count": len(runs), "runs": runs}
+
+
+@app.get("/api/runs/{run_id}")
+def get_run(run_id: str) -> dict:
+    store = get_store()
+    run = store.get_run(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Run {run_id} not found")
+    return run
 
 
 @app.post("/api/feedback")
@@ -140,3 +202,12 @@ def benchmark() -> dict:
     if not store.list_assets():
         ingest()
     return run_benchmark(store, get_embedder(), CSV_PATH)
+
+
+@app.post("/api/research/evaluate")
+def research_evaluate() -> dict:
+    store = get_store()
+    if not store.list_assets():
+        ingest()
+    return run_architecture_suite(store, get_embedder(), CSV_PATH, PHOTOS_DIR)
+

@@ -1,15 +1,16 @@
-"""SQLite store for PRISM assets, embeddings, specialist opinions, and user feedback."""
+"""SQLite store for PRISM assets, audio, embeddings, specialist opinions, runs, and user feedback."""
 
 from __future__ import annotations
 
 import json
 import sqlite3
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 
 from prism.core.schemas import Asset, FeedbackEvent, ObjectiveMetrics, SpecialistOpinion
+from prism.perception.audio import AudioMetrics
 
 
 class PrismStore:
@@ -32,6 +33,19 @@ class PrismStore:
                 split TEXT,
                 exif_json TEXT NOT NULL DEFAULT '{}',
                 metrics_json TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS audio_assets (
+                id TEXT PRIMARY KEY,
+                rel_path TEXT NOT NULL UNIQUE,
+                sha256 TEXT NOT NULL,
+                duration_s REAL NOT NULL,
+                sample_rate INTEGER NOT NULL,
+                channels INTEGER NOT NULL,
+                rms_energy REAL NOT NULL,
+                zero_crossing_rate REAL NOT NULL,
+                mood_tag TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
             );
 
             CREATE TABLE IF NOT EXISTS embeddings (
@@ -63,6 +77,26 @@ class PrismStore:
                 note TEXT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS runs (
+                run_id TEXT PRIMARY KEY,
+                brief TEXT NOT NULL,
+                status TEXT NOT NULL,
+                plan_json TEXT NOT NULL DEFAULT '{}',
+                verification_json TEXT NOT NULL DEFAULT '{}',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+
+            CREATE TABLE IF NOT EXISTS run_steps (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                run_id TEXT NOT NULL,
+                step_index INTEGER NOT NULL,
+                step_name TEXT NOT NULL,
+                checks_passed INTEGER NOT NULL,
+                output_json TEXT NOT NULL DEFAULT '{}',
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                FOREIGN KEY (run_id) REFERENCES runs(run_id) ON DELETE CASCADE
             );
             """
         )
@@ -119,6 +153,46 @@ class PrismStore:
                 )
             )
         return out
+
+    def upsert_audio_asset(
+        self,
+        audio_id: str,
+        rel_path: str,
+        sha256: str,
+        metrics: AudioMetrics,
+        mood_tag: str | None = None,
+    ) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO audio_assets (id, rel_path, sha256, duration_s, sample_rate, channels, rms_energy, zero_crossing_rate, mood_tag)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                rel_path=excluded.rel_path,
+                sha256=excluded.sha256,
+                duration_s=excluded.duration_s,
+                sample_rate=excluded.sample_rate,
+                channels=excluded.channels,
+                rms_energy=excluded.rms_energy,
+                zero_crossing_rate=excluded.zero_crossing_rate,
+                mood_tag=excluded.mood_tag
+            """,
+            (
+                audio_id,
+                rel_path,
+                sha256,
+                metrics.duration_s,
+                metrics.sample_rate,
+                metrics.channels,
+                metrics.rms_energy,
+                metrics.zero_crossing_rate,
+                mood_tag,
+            ),
+        )
+        self.conn.commit()
+
+    def list_audio_assets(self) -> list[dict]:
+        rows = self.conn.execute("SELECT * FROM audio_assets ORDER BY id").fetchall()
+        return [dict(r) for r in rows]
 
     def upsert_embedding(self, asset_id: str, model_name: str, vector: np.ndarray) -> None:
         vec = np.asarray(vector, dtype=np.float32)
@@ -180,6 +254,62 @@ class PrismStore:
         rows = self.conn.execute(
             "SELECT * FROM feedback_events ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
+        return [dict(r) for r in rows]
+
+    def record_run(self, run_id: str, brief: str, status: str, plan: dict) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO runs (run_id, brief, status, plan_json)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(run_id) DO UPDATE SET
+                status=excluded.status,
+                plan_json=excluded.plan_json
+            """,
+            (run_id, brief, status, json.dumps(plan)),
+        )
+        self.conn.commit()
+
+    def update_run(self, run_id: str, status: str, verification: dict) -> None:
+        self.conn.execute(
+            """
+            UPDATE runs SET status = ?, verification_json = ? WHERE run_id = ?
+            """,
+            (status, json.dumps(verification), run_id),
+        )
+        self.conn.commit()
+
+    def record_step(
+        self,
+        run_id: str,
+        step_index: int,
+        step_name: str,
+        checks_passed: bool,
+        output: dict,
+    ) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO run_steps (run_id, step_index, step_name, checks_passed, output_json)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (run_id, step_index, step_name, int(checks_passed), json.dumps(output)),
+        )
+        self.conn.commit()
+
+    def get_run(self, run_id: str) -> Optional[dict]:
+        row = self.conn.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
+        if not row:
+            return None
+        steps = self.conn.execute(
+            "SELECT * FROM run_steps WHERE run_id = ? ORDER BY step_index", (run_id,)
+        ).fetchall()
+        run_dict = dict(row)
+        run_dict["plan"] = json.loads(run_dict["plan_json"])
+        run_dict["verification"] = json.loads(run_dict["verification_json"])
+        run_dict["steps"] = [dict(s) for s in steps]
+        return run_dict
+
+    def list_runs(self, limit: int = 50) -> list[dict]:
+        rows = self.conn.execute("SELECT * FROM runs ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
 
     def close(self) -> None:
