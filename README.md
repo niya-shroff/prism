@@ -18,6 +18,15 @@ PRISM aims to address that gap by combining automated analysis with customizable
 
 The goal is not to replace creative judgment. It is to make the decision-making process faster, more consistent, and easier to manage.
 
+| Architecture | Model Description | Accuracy | ECE (Calib Error) | Brier Score | Latency/Image | Peak RAM |
+| --- | --- | --- | --- | --- | --- | --- |
+| Arch A | Deterministic baseline (EXIF + pixel stats only) | 37.5% | 0.3918 | 0.9984 | 2.06 ms | 1369.3 MB |
+| Arch B | OpenCLIP ViT-B-32 zero-shot | 78.1% | 0.1722 | 0.3199 | 0.81 ms | 1369.3 MB |
+| Arch C | Standard linear probe | 71.9% | 0.2559 | 0.4431 | 2.51 ms | 1369.3 MB |
+| Arch D | WiSE-FT residual head (anchor + delta) | 81.2% | 0.1875 | 0.3630 | 2.24 ms | 1369.3 MB |
+| Arch E | Multi-agent specialist ensemble | 78.1% | 0.1596 | 0.3014 | 0.00 ms | 1369.3 MB |
+| Arch F | Full PRISM hybrid (Multi-agent + WiSE-FT + Calibrated + Harness) | 81.2% | 0.1997 | 0.3792 | 1.81 ms | 1369.3 MB |
+
 ## Business and User Value
 
 ### For individual users and creative professionals
