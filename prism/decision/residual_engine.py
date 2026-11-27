@@ -43,7 +43,17 @@ class ResidualDecisionEngine(DecisionEngine):
         weight_decay: float = 0.1,
         steps: int = 300,
     ) -> None:
-        """Fit residual delta weights against the zero-shot anchor logits."""
+        """Fit residual delta weights against the zero-shot anchor logits.
+
+        Mathematical Formulation (WiSE-FT Residual Logits):
+        ---------------------------------------------------
+        1. Zero-shot anchor logits:   z_zs(x)    = x . W_zs^T
+        2. Learned residual delta:    z_delta(x) = x . W_delta^T + b_delta
+        3. Combined prediction logits: z_comb(x)  = (W_zs + W_delta) x + b_delta
+        4. Cross-entropy objective:
+           Loss(W_delta, b_delta) = - sum_i log( exp(z_{y_i}) / sum_j exp(z_j) )
+                                    + weight_decay / 2 * ||W_delta||_F^2
+        """
         # 1. Zero-shot anchor matrix
         txt_embs = self.embedder.encode_text([prompts[opt] for opt in options])
         W_zs = torch.from_numpy(txt_embs * 100.0).float()

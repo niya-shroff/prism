@@ -61,7 +61,11 @@ class PreferenceManager:
 
         dim = vecs.shape[1]
         if optimize_margin and pos and neg:
-            # Pairwise margin ranking optimization (Bradley-Terry / Margin Rank Loss)
+            # Mathematical Formulation (Pairwise Margin Ranking Preference Loss):
+            # L(w) = 1/(|Pos|*|Neg|) * sum_{i in Pos, j in Neg} max(0, margin - (x_i . w - x_j . w))
+            #        + lambda * ||w||_2^2
+            # Optimizes a unit taste vector w in R^512 such that accepted photos score higher
+            # than rejected photos by at least the margin threshold (margin = 0.5).
             pos_t = torch.from_numpy(np.stack(pos)).float()
             neg_t = torch.from_numpy(np.stack(neg)).float()
             w = nn.Parameter(torch.zeros(dim, dtype=torch.float32))

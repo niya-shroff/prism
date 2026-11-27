@@ -13,6 +13,7 @@ import {
   X,
   Layers,
   Wand2,
+  BookOpen,
 } from 'lucide-react';
 import DropZone from './components/DropZone';
 import PhotoCard from './components/PhotoCard';
@@ -21,18 +22,19 @@ import AudioLibraryView from './components/AudioLibraryView';
 import TasteProfileView from './components/TasteProfileView';
 import BenchmarksView from './components/BenchmarksView';
 import HarnessRunsView from './components/HarnessRunsView';
+import MathModal from './components/MathModal';
 import Toast from './components/Toast';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('curate');
   const [toast, setToast] = useState({ message: '', type: 'info' });
   const [explainMode, setExplainMode] = useState(true);
+  const [showMathModal, setShowMathModal] = useState(false);
 
   // Curation State
   const [brief, setBrief] = useState(
-    'Find 10 photographs that feel cinematic, atmospheric and melancholic. Prioritize interesting lighting and strong composition.'
+    'Find photographs that feel cinematic, atmospheric and melancholic. Prioritize interesting lighting and strong composition.'
   );
-  const [topK, setTopK] = useState(10);
   const [diversityLambda, setDiversityLambda] = useState(0.78);
   const [usePreferences, setUsePreferences] = useState(true);
   const [curatedItems, setCuratedItems] = useState([]);
@@ -97,7 +99,6 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           brief,
-          top_k: parseInt(topK, 10) || 10,
           diversity_lambda: parseFloat(diversityLambda),
           use_preferences: usePreferences,
         }),
@@ -105,7 +106,7 @@ export default function App() {
       const data = await res.json();
       if (res.ok) {
         setCuratedItems(data.results || []);
-        showToast(`Curated ${data.count} photographs satisfying creative brief`, 'success');
+        showToast(`Analyzed and ranked ${data.count} candidate photographs`, 'success');
       } else {
         showToast(data.detail || 'Curation failed', 'error');
       }
@@ -147,31 +148,40 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col font-sans bg-[#090b10] text-[#f0f4f8]">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 glass px-6 py-4 flex flex-wrap justify-between items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#72b0ff] to-[#c297ff] flex items-center justify-center text-black font-extrabold text-lg shadow-lg shadow-[#72b0ff]/20">
+      <header className="sticky top-0 z-40 border-b border-white/10 glass px-6 py-4.5 flex flex-wrap justify-between items-center gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#72b0ff] to-[#c297ff] flex items-center justify-center text-black font-extrabold text-xl shadow-lg shadow-[#72b0ff]/20">
             P
           </div>
           <div>
-            <h1 className="text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
-              PRISM <span className="text-xs font-mono font-medium text-[#72b0ff] px-2 py-0.5 rounded-full bg-[#72b0ff]/10 border border-[#72b0ff]/20">Studio 0.4</span>
+            <h1 className="text-xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
+              PRISM <span className="text-xs font-mono font-medium text-[#72b0ff] px-2.5 py-0.5 rounded-full bg-[#72b0ff]/10 border border-[#72b0ff]/20">Studio 0.4</span>
             </h1>
-            <p className="text-[11px] text-[#8b9bb4]">Local Multi-Agent Creative Intelligence & Decision Heads</p>
+            <p className="text-xs text-[#8b9bb4] mt-0.5">Local Multi-Agent Creative Intelligence &amp; Decision Heads</p>
           </div>
         </div>
 
         {/* Navigation Tabs & EL16 Toggle */}
         <div className="flex items-center gap-3">
           <button
+            onClick={() => setShowMathModal(true)}
+            className="px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all border bg-white/5 text-[#8b9bb4] border-white/10 hover:text-white cursor-pointer hover:bg-white/10"
+            title="Inspect mathematical formulations behind PRISM"
+          >
+            <BookOpen className="w-4 h-4 text-[#72b0ff]" />
+            <span>Math &amp; Principles</span>
+          </button>
+
+          <button
             onClick={() => setExplainMode(!explainMode)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all border cursor-pointer ${
               explainMode
                 ? 'bg-[#72b0ff]/20 text-[#72b0ff] border-[#72b0ff]/40 shadow-sm'
                 : 'bg-white/5 text-[#8b9bb4] border-white/10 hover:text-white'
             }`}
             title="Toggle plain-English Crew descriptions"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-4 h-4" />
             <span>Crew Mode: {explainMode ? 'EL16' : 'Pro'}</span>
           </button>
 
@@ -194,17 +204,17 @@ export default function App() {
                   setActiveTab(tab.id);
                   if (tab.id === 'collection') loadGallery();
                 }}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   active
                     ? 'bg-[#72b0ff] text-[#090b10] shadow-md shadow-[#72b0ff]/20 font-bold'
                     : 'text-[#8b9bb4] hover:text-white hover:bg-white/5'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
                 <span>{tab.label}</span>
                 {tab.count !== undefined && tab.count > 0 && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    className={`text-xs px-2 py-0.5 rounded-full font-mono ${
                       active ? 'bg-black/20 text-[#090b10]' : 'bg-white/10 text-white/70'
                     }`}
                   >
@@ -234,77 +244,65 @@ export default function App() {
           <div className="space-y-6 animate-fade-in">
             {/* Explain Like I'm 16 Crew Guide Banner */}
             {explainMode && (
-              <div className="glass rounded-2xl p-4 border border-[#72b0ff]/20 bg-gradient-to-r from-[#72b0ff]/5 via-transparent to-[#c297ff]/5 space-y-2">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-bold text-white flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#72b0ff]" /> The Creative Crew (Explain Like I'm 16)
+              <div className="glass rounded-3xl p-5 border border-[#72b0ff]/20 bg-gradient-to-r from-[#72b0ff]/5 via-transparent to-[#c297ff]/5 space-y-3">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="font-bold text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#72b0ff]" /> The Creative Crew (Explain Like I'm 16)
                   </span>
-                  <span className="text-[#8b9bb4] text-[11px] font-mono">5 Autonomous Specialists + Director</span>
+                  <span className="text-[#8b9bb4] text-xs font-mono">5 Autonomous Specialists + Director</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-[11px] pt-1">
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
-                    <strong className="text-[#72b0ff] block">Lighting Geek</strong>
-                    <span className="text-[#8b9bb4] leading-tight block">Analyzes shadows, exposure, highlights & warmth</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs pt-1">
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                    <strong className="text-[#72b0ff] block text-xs font-bold">Lighting Geek</strong>
+                    <span className="text-[#8b9bb4] leading-relaxed block text-xs">Analyzes shadows, exposure, highlights &amp; warmth</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
-                    <strong className="text-[#72b0ff] block">Framing Director</strong>
-                    <span className="text-[#8b9bb4] leading-tight block">Checks rule of thirds, orientation & edge sharpness</span>
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                    <strong className="text-[#72b0ff] block text-xs font-bold">Framing Director</strong>
+                    <span className="text-[#8b9bb4] leading-relaxed block text-xs">Checks rule of thirds, orientation &amp; edge sharpness</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
-                    <strong className="text-[#c297ff] block">Vibe Checker</strong>
-                    <span className="text-[#8b9bb4] leading-tight block">Decodes aesthetic atmosphere & emotional mood</span>
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                    <strong className="text-[#c297ff] block text-xs font-bold">Vibe Checker</strong>
+                    <span className="text-[#8b9bb4] leading-relaxed block text-xs">Decodes aesthetic atmosphere &amp; emotional mood</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
-                    <strong className="text-[#c297ff] block">Sound Producer</strong>
-                    <span className="text-[#8b9bb4] leading-tight block">Pairs visual vibes with aligned CLAP soundtrack</span>
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                    <strong className="text-[#c297ff] block text-xs font-bold">Sound Producer</strong>
+                    <span className="text-[#8b9bb4] leading-relaxed block text-xs">Pairs visual vibes with aligned CLAP soundtrack</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
-                    <strong className="text-[#3fb950] block">Your Taste Vector</strong>
-                    <span className="text-[#8b9bb4] leading-tight block">Shifts recommendations to match your style history</span>
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                    <strong className="text-[#3fb950] block text-xs font-bold">Your Taste Vector</strong>
+                    <span className="text-[#8b9bb4] leading-relaxed block text-xs">Shifts recommendations to match your style history</span>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Brief Query Bar */}
-            <div className="glass rounded-2xl p-5 border border-white/10 space-y-4">
-              <div className="flex flex-col md:flex-row gap-3">
+            <div className="glass rounded-3xl p-6 border border-white/10 space-y-4">
+              <div className="flex flex-col md:flex-row gap-3.5">
                 <div className="flex-1 relative">
-                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#8b9bb4]" />
+                  <Search className="w-5 h-5 absolute left-4 top-4 text-[#8b9bb4]" />
                   <input
                     type="text"
                     value={brief}
                     onChange={(e) => setBrief(e.target.value)}
                     placeholder="Describe your creative brief in natural language..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-white placeholder-white/40 text-sm focus:outline-none focus:border-[#72b0ff] transition-colors"
+                    className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-[#090b10] border border-white/10 text-white placeholder-white/40 text-base focus:outline-none focus:border-[#72b0ff] transition-colors"
                   />
                 </div>
                 <button
                   onClick={handleCurate}
                   disabled={curating}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#72b0ff] to-[#91bfff] text-[#090b10] font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#72b0ff]/20 hover:opacity-95 active:scale-95 transition-all cursor-pointer"
+                  className="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#72b0ff] to-[#91bfff] text-[#090b10] font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-[#72b0ff]/20 hover:opacity-95 active:scale-95 transition-all cursor-pointer"
                 >
-                  <Wand2 className="w-4 h-4" />
+                  <Wand2 className="w-5 h-5" />
                   {curating ? 'Multi-Agent Curation...' : 'Curate Collection'}
                 </button>
               </div>
 
-              {/* Advanced Curation Knobs */}
-              <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-white/5 text-xs text-[#8b9bb4]">
-                <div className="flex items-center gap-2">
-                  <span>Count:</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max="30"
-                    value={topK}
-                    onChange={(e) => setTopK(e.target.value)}
-                    className="w-16 px-2.5 py-1 rounded-lg bg-[#090b10] border border-white/10 text-white font-mono focus:outline-none focus:border-[#72b0ff]"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span>MMR Diversity ({diversityLambda}):</span>
+              {/* Advanced Curation Knobs (Count removed - auto threshold at 0.80) */}
+              <div className="flex flex-wrap items-center gap-8 pt-4 border-t border-white/5 text-sm text-[#8b9bb4]">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-medium text-white/90">MMR Diversity ({diversityLambda}):</span>
                   <input
                     type="range"
                     min="0.4"
@@ -312,43 +310,98 @@ export default function App() {
                     step="0.05"
                     value={diversityLambda}
                     onChange={(e) => setDiversityLambda(e.target.value)}
-                    className="w-28 accent-[#72b0ff] cursor-pointer"
+                    className="w-32 accent-[#72b0ff] cursor-pointer"
                   />
                 </div>
 
-                <label className="flex items-center gap-2 cursor-pointer select-none">
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={usePreferences}
                     onChange={(e) => setUsePreferences(e.target.checked)}
-                    className="accent-[#72b0ff] rounded cursor-pointer"
+                    className="w-4 h-4 accent-[#72b0ff] rounded cursor-pointer"
                   />
-                  <span className="text-white/90">Apply Active Taste Vector</span>
+                  <span className="text-white/95 font-medium">Apply Active Taste Vector</span>
                 </label>
+
+                <span className="text-xs text-[#8b9bb4] ml-auto">
+                  Automatic Filtering: High Confidence (&gt;= 0.80) &amp; Potential Candidates
+                </span>
               </div>
             </div>
 
-            {/* Curated Photographs Grid */}
-            {curatedItems.length > 0 && (
-              <div className="space-y-4">
-                <div className="flex justify-between items-center text-xs text-[#8b9bb4]">
-                  <span>Curated {curatedItems.length} candidate photographs satisfying brief</span>
-                  <span>Click Accept or Reject on any photo to calibrate your taste model</span>
+            {/* Curated Photographs Partitioned by Confidence */}
+            {curatedItems.length > 0 && (() => {
+              const highConfidence = curatedItems.filter((item) => (item.final_score || 0) >= 0.80);
+              const potentialMatches = curatedItems.filter((item) => (item.final_score || 0) < 0.80);
+
+              return (
+                <div className="space-y-8 animate-fade-in">
+                  {/* Tier 1: Verified Matches (>= 0.80) */}
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap justify-between items-center gap-2 p-3.5 rounded-2xl bg-[#3fb950]/10 border border-[#3fb950]/30 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#3fb950] animate-pulse" />
+                        <span className="font-bold text-white text-sm">Verified Matches (Confidence &gt;= 0.80)</span>
+                        <span className="font-mono px-2 py-0.5 rounded-full bg-[#3fb950]/20 text-[#3fb950] font-bold text-xs">
+                          {highConfidence.length} {highConfidence.length === 1 ? 'photo' : 'photos'}
+                        </span>
+                      </div>
+                      <span className="text-[#8b9bb4] text-[11px]">Met the strict creative and technical aesthetic threshold</span>
+                    </div>
+
+                    {highConfidence.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {highConfidence.map((item, idx) => (
+                          <PhotoCard
+                            key={item.asset?.id || idx}
+                            item={item}
+                            index={idx}
+                            onFeedback={handleFeedback}
+                            currentStatus={feedbackMap[item.asset?.id]}
+                            explainMode={explainMode}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="glass rounded-2xl p-6 text-center border border-white/5 space-y-1.5">
+                        <p className="text-sm font-semibold text-white">No photographs reached the strict &gt;= 0.80 bar for this specific brief</p>
+                        <p className="text-xs text-[#8b9bb4]">Review the closest potential candidate matches discovered below or try expanding your brief description.</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Tier 2: Potential Matches (< 0.80) */}
+                  {potentialMatches.length > 0 && (
+                    <div className="space-y-4 pt-6 border-t border-white/10">
+                      <div className="flex flex-wrap justify-between items-center gap-2 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#d29922]" />
+                          <span className="font-bold text-white text-sm">Potential Matches (Lower Confidence &lt; 0.80)</span>
+                          <span className="font-mono px-2 py-0.5 rounded-full bg-[#d29922]/20 text-[#d29922] font-bold text-xs">
+                            {potentialMatches.length} {potentialMatches.length === 1 ? 'photo' : 'photos'}
+                          </span>
+                        </div>
+                        <span className="text-[#8b9bb4] text-[11px]">Partial conceptual alignment or secondary aesthetic overlap</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {potentialMatches.map((item, idx) => (
+                          <PhotoCard
+                            key={item.asset?.id || `pot_${idx}`}
+                            item={item}
+                            index={highConfidence.length + idx}
+                            onFeedback={handleFeedback}
+                            currentStatus={feedbackMap[item.asset?.id]}
+                            explainMode={explainMode}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {curatedItems.map((item, idx) => (
-                    <PhotoCard
-                      key={item.asset?.id || idx}
-                      item={item}
-                      index={idx}
-                      onFeedback={handleFeedback}
-                      currentStatus={feedbackMap[item.asset?.id]}
-                      explainMode={explainMode}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         )}
 
@@ -433,6 +486,9 @@ export default function App() {
 
       {/* Floating Glass Toast Notification */}
       <Toast message={toast.message} type={toast.type} onClose={() => setToast({ message: '', type: 'info' })} />
+
+      {/* Mathematical Principles & Science Modal */}
+      <MathModal isOpen={showMathModal} onClose={() => setShowMathModal(false)} />
     </div>
   );
 }
