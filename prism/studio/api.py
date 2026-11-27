@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from prism.agents.photography import run_specialists_parallel
 from prism.core.schemas import FeedbackEvent
 from prism.evaluation.benchmark import run_benchmark
 from prism.evaluation.research_suite import run_architecture_suite
@@ -17,7 +19,9 @@ from prism.memory.preferences import PreferenceManager
 from prism.memory.store import PrismStore
 from prism.orchestrator.moodboard import curate_multimodal_moodboard, ensure_demo_audio_library
 from prism.orchestrator.pipeline import curate_for_brief, ingest_from_csv, run_clip_specialists
+from prism.perception.audio import AudioMetrics, ClapAudioEmbedder, inspect_wav
 from prism.perception.embeddings import ClipEmbedder
+from prism.perception.images import inspect_image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PHOTOS_DIR = ROOT / "data" / "photos"
@@ -104,6 +108,85 @@ def ingest() -> dict:
     t = run_clip_specialists(store, PHOTOS_DIR, emb)
     ensure_demo_audio_library(store, AUDIO_DIR)
     return {"ingested": n, "tagged": t}
+
+
+@app.post("/api/upload")
+async def upload_asset(request: Request, filename: Optional[str] = None) -> dict:
+    fname = filename or request.headers.get("X-Filename") or request.query_params.get("filename")
+    if not fname:
+        raise HTTPException(status_code=400, detail="Missing filename parameter or X-Filename header")
+
+    body = await request.body()
+    if not body:
+        raise HTTPException(status_code=400, detail="Empty file payload")
+
+    store = get_store()
+    ext = Path(fname).suffix.lower()
+    sha256 = hashlib.sha256(body).hexdigest()
+
+    if ext in [".jpg", ".jpeg", ".png", ".webp", ".heic"]:
+        upload_dir = PHOTOS_DIR / "uploads"
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        dest_path = upload_dir / fname
+        dest_path.write_bytes(body)
+
+        rel_path = f"uploads/{fname}"
+        asset_id = f"photo_{sha256[:10]}"
+        asset = inspect_image(dest_path, asset_id=asset_id, rel_path=rel_path)
+        store.upsert_asset(asset)
+
+        emb = get_embedder().encode_image(dest_path)
+        store.upsert_embedding(asset_id, get_embedder().model_name, emb)
+
+        ops = run_specialists_parallel(asset, str(dest_path), emb, get_embedder())
+        for op in ops:
+            store.upsert_opinion(asset_id, op)
+
+        return {
+            "type": "photo",
+            "asset_id": asset_id,
+            "rel_path": rel_path,
+            "summary": f"Photo indexed and tagged by {len(ops)} specialists",
+            "asset": asset.model_dump(),
+            "opinions": [o.model_dump() for o in ops],
+        }
+
+    elif ext in [".wav", ".mp3", ".ogg", ".flac"]:
+        upload_dir = AUDIO_DIR / "uploads"
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        dest_path = upload_dir / fname
+        dest_path.write_bytes(body)
+
+        rel_path = f"audio/uploads/{fname}"
+        audio_id = f"audio_{sha256[:10]}"
+
+        clap = ClapAudioEmbedder()
+        mood_dist = clap.predict_mood(dest_path) if clap.available else {}
+        top_mood = max(mood_dist, key=mood_dist.get) if mood_dist else "serene_minimal"
+
+        try:
+            metrics = inspect_wav(dest_path)
+        except Exception:
+            metrics = AudioMetrics(duration_s=10.0, sample_rate=44100, channels=2, rms_energy=0.2, zero_crossing_rate=0.05, spectral_centroid=600.0)
+
+        store.upsert_audio_asset(
+            audio_id=audio_id,
+            rel_path=rel_path,
+            sha256=sha256,
+            metrics=metrics,
+            mood_tag=top_mood,
+        )
+
+        return {
+            "type": "audio",
+            "audio_id": audio_id,
+            "rel_path": rel_path,
+            "top_mood": top_mood,
+            "mood_distribution": mood_dist,
+            "metrics": metrics.model_dump(),
+        }
+    else:
+        raise HTTPException(status_code=400, detail=f"Unsupported file extension: {ext}")
 
 
 @app.post("/api/curate")

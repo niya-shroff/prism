@@ -20,10 +20,10 @@ def main() -> None:
     embedder = ClipEmbedder()
 
     n = ingest_from_csv(store, PHOTOS_DIR, CSV_PATH, embedder=embedder)
-    assert n == 79, f"Expected 79 ingested assets, got {n}"
+    assert n >= 79, f"Expected at least 79 ingested assets, got {n}"
 
     t = run_clip_specialists(store, PHOTOS_DIR, embedder)
-    assert t == 79, f"Expected 79 tagged assets, got {t}"
+    assert t >= 79, f"Expected at least 79 tagged assets, got {t}"
 
     brief = (
         "Find 10 photographs that feel cinematic, atmospheric and melancholic. "

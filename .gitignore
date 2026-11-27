@@ -6,6 +6,8 @@ __pycache__/
 data/prism.db
 data/photos/
 data/audio/
+data/audio_train/
+data/*.npz
 *.egg-info/
 build/
 dist/

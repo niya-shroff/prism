@@ -10,7 +10,13 @@ from pydantic import BaseModel
 
 from prism.core.schemas import RankedAsset
 from prism.memory.store import PrismStore
-from prism.perception.audio import AudioMetrics, estimate_audio_mood, inspect_wav, synthesize_canonical_wav
+from prism.perception.audio import (
+    AudioMetrics,
+    ClapAudioEmbedder,
+    estimate_audio_mood,
+    inspect_wav,
+    synthesize_canonical_wav,
+)
 
 
 class MultimodalMoodboard(BaseModel):
@@ -83,18 +89,22 @@ def curate_multimodal_moodboard(
     vis_vec = np.array([visual_dist[m] for m in all_moods], dtype=np.float32)
 
     # 2. Score candidate audio tracks against visual mood distribution
+    clap = ClapAudioEmbedder()
     scored_tracks = []
     for track in audio_tracks:
         wav_path = audio_dir.parent / track["rel_path"]
-        metrics = AudioMetrics(
-            duration_s=track["duration_s"],
-            sample_rate=track["sample_rate"],
-            channels=track["channels"],
-            rms_energy=track["rms_energy"],
-            zero_crossing_rate=track["zero_crossing_rate"],
-            spectral_centroid=500.0,
-        )
-        audio_dist = estimate_audio_mood(metrics)
+        if clap.available and wav_path.exists():
+            audio_dist = clap.predict_mood(wav_path)
+        else:
+            metrics = AudioMetrics(
+                duration_s=track["duration_s"],
+                sample_rate=track["sample_rate"],
+                channels=track["channels"],
+                rms_energy=track["rms_energy"],
+                zero_crossing_rate=track["zero_crossing_rate"],
+                spectral_centroid=500.0,
+            )
+            audio_dist = estimate_audio_mood(metrics)
         aud_vec = np.array([audio_dist[m] for m in all_moods], dtype=np.float32)
 
         # Cross-modal cosine alignment

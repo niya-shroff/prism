@@ -16,6 +16,7 @@ from prism.perception.embeddings import ClipEmbedder
 from prism.studio.api import app
 
 ROOT = Path(__file__).resolve().parent.parent
+PHOTOS_DIR = ROOT / "data" / "photos"
 CSV_PATH = ROOT / "data" / "photos_labels.csv"
 DB_PATH = ROOT / "data" / "prism.db"
 
@@ -77,7 +78,21 @@ def main() -> None:
     research_res = client.post("/api/research/evaluate")
     assert research_res.status_code == 200
     assert len(research_res.json()["architectures"]) == 6
-    print("Studio FastAPI routes (including Audio, Moodboard, Runs, and Architecture A-F Research) PASSED.")
+
+    # Test file upload (photo and audio)
+    sample_photo = next(PHOTOS_DIR.glob("**/*.JPG"))
+    photo_bytes = sample_photo.read_bytes()
+    up_photo = client.post("/api/upload?filename=drag_drop_sample.jpg", content=photo_bytes)
+    assert up_photo.status_code == 200
+    assert up_photo.json()["type"] == "photo"
+
+    sample_audio = next(ROOT.glob("data/audio/*.wav"))
+    audio_bytes = sample_audio.read_bytes()
+    up_audio = client.post("/api/upload?filename=drag_drop_sample.wav", content=audio_bytes)
+    assert up_audio.status_code == 200
+    assert up_audio.json()["type"] == "audio"
+
+    print("Studio FastAPI routes (including Audio, Moodboard, Runs, Architecture A-F Research, and Drag-and-Drop Uploads) PASSED.")
 
 
 if __name__ == "__main__":

@@ -5,77 +5,209 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PRISM Studio — Creative Intelligence</title>
   <style>
-    :root { --bg:#0d1016; --panel:#151a22; --border:#262d3a; --text:#eaf0f6; --muted:#919dab; --accent:#72b0ff; --ok:#3fb950; --bad:#f85149; --warn:#d29922; }
+    :root {
+      --bg: #0d1016;
+      --panel: #151a22;
+      --panel-hover: #1b212b;
+      --border: #262d3a;
+      --text: #eaf0f6;
+      --muted: #919dab;
+      --accent: #72b0ff;
+      --ok: #3fb950;
+      --bad: #f85149;
+      --warn: #d29922;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
-    header { padding:18px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    header h1 { margin:0; font-size:20px; letter-spacing:0.6px; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-    .tab { padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-size:13px; font-weight:600; }
-    .tab.active { background:var(--accent); color:#09111d; border-color:var(--accent); }
-    main { max-width:1320px; margin:0 auto; padding:22px 28px; }
-    .bar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; background:var(--panel); padding:16px; border:1px solid var(--border); border-radius:10px; margin-bottom:20px; }
-    input[type="text"], select { padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; }
-    input[type="text"] { flex:1; min-width:260px; }
-    label { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
-    button.btn { padding:10px 16px; border-radius:8px; border:1px solid var(--border); background:var(--accent); color:#09111d; font-weight:600; cursor:pointer; }
-    button.btn.ghost { background:transparent; color:var(--text); }
-    button.ok { background:rgba(63,185,80,0.14); color:var(--ok); border:1px solid rgba(63,185,80,0.4); border-radius:7px; padding:7px 10px; cursor:pointer; font-weight:600; }
-    button.bad { background:rgba(248,81,73,0.14); color:var(--bad); border:1px solid rgba(248,81,73,0.4); border-radius:7px; padding:7px 10px; cursor:pointer; font-weight:600; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:18px; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
-    .card img { width:100%; height:225px; object-fit:cover; background:#090b0e; }
-    .body { padding:14px; display:flex; flex-direction:column; gap:8px; flex:1; }
-    .row { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
-    .score { font-size:14px; font-weight:700; color:var(--accent); }
-    .badges { display:flex; flex-wrap:wrap; gap:6px; }
-    .badge { padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--border); color:var(--muted); }
-    .badge.subj { color:#c297ff; border-color:rgba(194,151,255,0.35); }
-    .badge.warn { color:var(--warn); border-color:rgba(210,153,34,0.45); }
-    .badge.ok { color:var(--ok); border-color:rgba(63,185,80,0.45); }
-    .ops { font-size:12px; color:var(--muted); line-height:1.45; }
-    .actions { display:flex; gap:8px; margin-top:auto; padding-top:8px; }
-    .actions button { flex:1; }
-    .hidden { display:none; }
-    table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:20px; }
-    th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); font-size:13px; }
-    th { color:var(--muted); font-weight:600; }
-    #status { color:var(--muted); font-size:13px; margin-bottom:16px; }
-    .audio-panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:20px; display:flex; flex-direction:column; gap:12px; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+    }
+    .header-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { color: var(--text); background: var(--panel); }
+    .tab.active { background: var(--accent); color: #09111d; border-color: var(--accent); }
+    main { max-width: 1320px; margin: 0 auto; padding: 22px 28px; }
+
+    /* Drag & Drop Zone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      background: var(--panel);
+      margin-bottom: 22px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(114, 176, 255, 0.08);
+      transform: scale(1.005);
+    }
+    .dropzone h3 { margin: 0 0 6px 0; font-size: 15px; color: var(--text); }
+    .dropzone p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--panel);
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    input[type="text"], select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    input[type="text"] { flex: 1; min-width: 260px; }
+    label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    button.btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: #09111d;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button.btn:hover { opacity: 0.9; }
+    button.btn.ghost { background: transparent; color: var(--text); }
+    button.btn.ghost:hover { background: var(--panel-hover); }
+
+    button.ok {
+      background: rgba(63, 185, 80, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+      border-radius: 7px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.bad {
+      background: rgba(248, 81, 73, 0.14);
+      color: var(--bad);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      border-radius: 7px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 225px;
+      object-fit: cover;
+      background: #090b0e;
+    }
+    .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .score { font-size: 14px; font-weight: 700; color: var(--accent); }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); color: var(--muted); }
+    .badge.subj { color: #c297ff; border-color: rgba(194, 151, 255, 0.35); }
+    .badge.warn { color: var(--warn); border-color: rgba(210, 153, 34, 0.45); }
+    .badge.ok { color: var(--ok); border-color: rgba(63, 185, 80, 0.45); }
+    .ops { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .actions button { flex: 1; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { color: var(--muted); font-weight: 600; }
+    #status { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .audio-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .audio-list-item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>PRISM Studio</h1>
+      <div class="header-sub">Local-First Creative Intelligence & Multi-Agent Orchestration Platform</div>
     </div>
     <div class="tabs">
       <button class="tab active" onclick="showTab('curate', this)">Curate Brief</button>
       <button class="tab" onclick="showTab('moodboard', this)">Moodboard</button>
-      <button class="tab" onclick="showTab('collection', this)">Collection</button>
-      <button class="tab" onclick="showTab('preferences', this)">Preferences</button>
+      <button class="tab" onclick="showTab('collection', this)">Photos</button>
+      <button class="tab" onclick="showTab('audio', this)">Audio Library</button>
+      <button class="tab" onclick="showTab('preferences', this)">Taste Profile</button>
       <button class="tab" onclick="showTab('benchmarks', this)">Benchmarks</button>
-      <button class="tab" onclick="showTab('runs', this)">Runs & Verification</button>
+      <button class="tab" onclick="showTab('runs', this)">Harness Runs</button>
     </div>
   </header>
 
   <main>
+    <!-- Drag and Drop Zone for Photos and Audio -->
+    <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
+      <h3>Drag and Drop Photos or Audio Files Here</h3>
+      <p>Supports JPG, PNG, WebP, HEIC images and WAV, MP3, OGG audio tracks. Files are indexed and tagged instantly.</p>
+      <input type="file" id="file-input" style="display:none;" multiple accept="image/*,audio/*" onchange="handleFileSelect(event)" />
+    </div>
+
     <div id="status">Ready.</div>
 
-    <!-- Tab: Curate -->
+    <!-- Tab 1: Curate -->
     <section id="tab-curate">
       <div class="bar">
         <input id="brief" type="text" value="Find 10 photographs that feel cinematic, atmospheric and melancholic. Prioritize interesting lighting and strong composition." />
         <label>Top K <input id="topk" type="number" value="10" min="1" max="30" style="width:60px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;" /></label>
         <label>Diversity <input id="div" type="range" min="0.4" max="1.0" step="0.05" value="0.78" /></label>
         <label><input id="usePref" type="checkbox" checked /> Use Taste Profile</label>
-        <button class="btn" onclick="curate()">Curate</button>
-        <button class="btn ghost" onclick="ingest()">Re-Index</button>
+        <button class="btn" onclick="curate()">Curate Collection</button>
+        <button class="btn ghost" onclick="ingest()">Re-Index All</button>
       </div>
       <div id="curate-grid" class="grid"></div>
     </section>
 
-    <!-- Tab: Moodboard -->
+    <!-- Tab 2: Multimodal Moodboard -->
     <section id="tab-moodboard" class="hidden">
       <div class="bar">
         <input id="mb-brief" type="text" value="Tranquil forest waterfalls and atmospheric moody nature" />
@@ -86,18 +218,18 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
             <h3 id="mb-audio-title" style="margin:0 0 6px 0;font-size:16px;">Synchronized Soundtrack</h3>
-            <div id="mb-narrative" style="color:var(--muted);font-size:13px;max-width:700px;"></div>
+            <div id="mb-narrative" style="color:var(--muted);font-size:13px;max-width:750px;"></div>
           </div>
           <div>
             <span id="mb-harmony-badge" class="badge ok" style="font-size:13px;padding:6px 12px;">Harmony 0.00</span>
           </div>
         </div>
-        <audio id="mb-player" controls style="width:100%;margin-top:8px;"></audio>
+        <audio id="mb-player" controls style="width:100%;margin-top:10px;"></audio>
       </div>
       <div id="mb-grid" class="grid"></div>
     </section>
 
-    <!-- Tab: Collection -->
+    <!-- Tab 3: Collection -->
     <section id="tab-collection" class="hidden">
       <div class="bar">
         <select id="filter-cat" onchange="loadCollection()">
@@ -113,33 +245,41 @@
           <option value="landscape">landscape</option>
           <option value="portrait">portrait</option>
         </select>
-        <button class="btn ghost" onclick="loadCollection()">Refresh</button>
+        <button class="btn ghost" onclick="loadCollection()">Refresh Gallery</button>
       </div>
       <div id="collection-grid" class="grid"></div>
     </section>
 
-    <!-- Tab: Preferences -->
+    <!-- Tab 4: Audio Library -->
+    <section id="tab-audio" class="hidden">
+      <div class="bar">
+        <button class="btn ghost" onclick="loadAudioLibrary()">Refresh Audio Library</button>
+      </div>
+      <div id="audio-list"></div>
+    </section>
+
+    <!-- Tab 5: Preferences -->
     <section id="tab-preferences" class="hidden">
       <div class="bar">
-        <button class="btn" onclick="trainPrefs()">Train Taste Profile from Feedback</button>
+        <button class="btn" onclick="trainPrefs()">Train Taste Profile (Margin Ranking Optimization)</button>
         <button class="btn ghost" onclick="loadPrefs()">Refresh</button>
       </div>
       <div id="pref-content"></div>
     </section>
 
-    <!-- Tab: Benchmarks -->
+    <!-- Tab 6: Benchmarks -->
     <section id="tab-benchmarks" class="hidden">
       <div class="bar">
-        <button class="btn" onclick="runBench()">Run Phase 3 Benchmark</button>
+        <button class="btn" onclick="runBench()">Run Phase 3 Calibration Benchmark</button>
         <button class="btn ghost" onclick="runResearchSuite()">Run Architecture A-F Research Suite</button>
       </div>
       <div id="bench-content"></div>
     </section>
 
-    <!-- Tab: Runs & Verification -->
+    <!-- Tab 7: Harness Runs -->
     <section id="tab-runs" class="hidden">
       <div class="bar">
-        <button class="btn ghost" onclick="loadRuns()">Refresh Run Audits</button>
+        <button class="btn ghost" onclick="loadRuns()">Refresh Execution Audits</button>
       </div>
       <div id="runs-content"></div>
     </section>
@@ -152,6 +292,7 @@
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       el.classList.add("active");
       if (name === "collection") loadCollection();
+      if (name === "audio") loadAudioLibrary();
       if (name === "preferences") loadPrefs();
       if (name === "runs") loadRuns();
     }
@@ -159,7 +300,54 @@
     function setStatus(msg) { document.getElementById("status").textContent = msg; }
 
     function renderOpinions(ops) {
-      return ops.map(o => `<span class="badge ${o.is_subjective ? 'subj' : ''}">${o.specialist_name}: ${o.summary}${o.abstain ? ' [abstain]' : ''}</span>`).join(" ");
+      return (ops || []).map(o => `<span class="badge ${o.is_subjective ? 'subj' : ''}">${o.specialist_name}: ${o.summary}${o.abstain ? ' [abstain]' : ''}</span>`).join(" ");
+    }
+
+    // Drag and Drop Handling
+    const dropzone = document.getElementById("dropzone");
+    ["dragenter", "dragover"].forEach(evt => {
+      dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove("dragover"); });
+    });
+    dropzone.addEventListener("drop", e => {
+      const files = e.dataTransfer.files;
+      if (files.length) uploadFiles(files);
+    });
+
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      if (files.length) uploadFiles(files);
+    }
+
+    async function uploadFiles(files) {
+      setStatus(`Uploading and processing ${files.length} file(s)...`);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        setStatus(`[${i + 1}/${files.length}] Processing ${file.name}...`);
+        try {
+          const r = await fetch("/api/upload?filename=" + encodeURIComponent(file.name), {
+            method: "POST",
+            body: file
+          });
+          const d = await r.json();
+          if (r.ok) {
+            if (d.type === "photo") {
+              setStatus(`Indexed photo '${file.name}' with specialists.`);
+            } else {
+              setStatus(`Indexed audio '${file.name}' (estimated mood: ${d.top_mood}).`);
+            }
+          } else {
+            setStatus(`Upload error for ${file.name}: ${d.detail}`);
+          }
+        } catch (err) {
+          setStatus(`Failed to upload ${file.name}: ${err.message}`);
+        }
+      }
+      setStatus("All uploads processed successfully.");
+      loadCollection();
+      loadAudioLibrary();
     }
 
     async function ingest() {
@@ -174,14 +362,14 @@
       const top_k = parseInt(document.getElementById("topk").value, 10) || 10;
       const diversity_lambda = parseFloat(document.getElementById("div").value) || 0.78;
       const use_preferences = document.getElementById("usePref").checked;
-      setStatus("Curating collection...");
+      setStatus("Curating collection via Multi-Agent Harness...");
       const r = await fetch("/api/curate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ brief, top_k, diversity_lambda, use_preferences })
       });
       const d = await r.json();
-      setStatus(`Curated ${d.count} photographs.`);
+      setStatus(`Curated ${d.count} photographs satisfying creative brief.`);
       const grid = document.getElementById("curate-grid");
       grid.innerHTML = "";
       d.results.forEach((item, idx) => {
@@ -212,18 +400,18 @@
     async function createMoodboard() {
       const brief = document.getElementById("mb-brief").value;
       const top_k = parseInt(document.getElementById("mb-topk").value, 10) || 6;
-      setStatus("Curating multimodal moodboard...");
+      setStatus("Curating multimodal audiovisual moodboard...");
       const r = await fetch("/api/moodboard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ brief, top_k })
       });
       const d = await r.json();
-      setStatus(`Moodboard created: harmony score ${d.harmony_score.toFixed(2)}.`);
+      setStatus(`Moodboard created: cross-modal harmony score ${d.harmony_score.toFixed(2)}.`);
 
       const audioContainer = document.getElementById("mb-audio-container");
       audioContainer.classList.remove("hidden");
-      document.getElementById("mb-audio-title").textContent = `Track: ${d.selected_audio.rel_path}`;
+      document.getElementById("mb-audio-title").textContent = `Soundtrack: ${d.selected_audio.rel_path}`;
       document.getElementById("mb-narrative").textContent = d.narrative;
       document.getElementById("mb-harmony-badge").textContent = `Harmony ${d.harmony_score.toFixed(2)}`;
 
@@ -272,6 +460,27 @@
       });
     }
 
+    async function loadAudioLibrary() {
+      const r = await fetch("/api/audio");
+      const d = await r.json();
+      const el = document.getElementById("audio-list");
+      let html = "<h3>Soundtracks in Library</h3>";
+      d.tracks.forEach(t => {
+        html += `
+          <div class="audio-list-item">
+            <div>
+              <div style="font-weight:600;font-size:14px;">${t.rel_path}</div>
+              <div style="font-size:12px;color:var(--muted);">${t.duration_s}s · ${t.sample_rate}Hz · Mood: <span class="badge subj">${t.mood_tag || 'calibrated'}</span></div>
+            </div>
+            <div>
+              <audio controls src="/${t.rel_path}" style="height:34px;"></audio>
+            </div>
+          </div>
+        `;
+      });
+      el.innerHTML = html;
+    }
+
     async function sendFeedback(asset_id, action) {
       const brief = document.getElementById("brief").value;
       await fetch("/api/feedback", {
@@ -286,7 +495,7 @@
       const r = await fetch("/api/preferences/train", { method: "POST" });
       const d = await r.json();
       if (!r.ok) { setStatus(d.detail || "Training failed"); return; }
-      setStatus(`Trained preference version v${d.version} (${d.n_accept} accept, ${d.n_reject} reject, pairwise acc=${d.pairwise_acc || 'N/A'}).`);
+      setStatus(`Trained taste profile v${d.version} (${d.n_accept} accept, ${d.n_reject} reject, pairwise acc=${d.pairwise_acc !== null ? (d.pairwise_acc * 100).toFixed(1) + '%' : 'N/A'}).`);
       loadPrefs();
     }
 
@@ -294,7 +503,7 @@
       const r = await fetch("/api/feedback");
       const d = await r.json();
       const el = document.getElementById("pref-content");
-      let html = "<h3>Preference Versions</h3><table><tr><th>Version</th><th>Accepts</th><th>Rejects</th><th>Pairwise Acc</th><th>Active</th><th>Created</th><th>Action</th></tr>";
+      let html = "<h3>Taste Profile Versions (Rollback Supported)</h3><table><tr><th>Version</th><th>Accepts</th><th>Rejects</th><th>Pairwise Acc</th><th>Active</th><th>Created</th><th>Action</th></tr>";
       d.versions.forEach(v => {
         html += `<tr><td>v${v.version}</td><td>${v.n_accept}</td><td>${v.n_reject}</td><td>${v.pairwise_acc !== null ? (v.pairwise_acc * 100).toFixed(1) + '%' : 'N/A'}</td><td>${v.active ? 'YES' : 'no'}</td><td>${v.created_at}</td><td><button class="btn ghost" onclick="rollback(${v.version})">Activate</button></td></tr>`;
       });
@@ -313,11 +522,11 @@
     }
 
     async function runBench() {
-      setStatus("Running Phase 3 benchmark...");
+      setStatus("Running Phase 3 calibration benchmark...");
       const r = await fetch("/api/benchmark", { method: "POST" });
       const d = await r.json();
       setStatus(`Benchmark complete (train=${d.n_train}, test=${d.n_test}).`);
-      let html = "<table><tr><th>Model</th><th>Accuracy</th><th>ECE (lower better)</th><th>Brier (lower better)</th></tr>";
+      let html = "<h3>Phase 3 Calibration Benchmark</h3><table><tr><th>Model</th><th>Accuracy</th><th>ECE (lower better)</th><th>Brier (lower better)</th></tr>";
       d.models.forEach(m => {
         html += `<tr><td>${m.name}</td><td>${(m.accuracy * 100).toFixed(2)}%</td><td>${m.ece}</td><td>${m.brier}</td></tr>`;
       });
@@ -342,7 +551,7 @@
       const r = await fetch("/api/runs");
       const d = await r.json();
       const el = document.getElementById("runs-content");
-      let html = "<h3>Orchestration Runs & Verification Audits</h3><table><tr><th>Run ID</th><th>Status</th><th>Brief</th><th>Verification Checks</th><th>Time</th></tr>";
+      let html = "<h3>Multi-Agent Harness Execution Audits</h3><table><tr><th>Run ID</th><th>Status</th><th>Brief</th><th>Verification Checks</th><th>Time</th></tr>";
       d.runs.forEach(run => {
         const v = JSON.parse(run.verification_json || "{}");
         const checks = Object.keys(v.verifications || {}).map(k => `${k}: ${v.verifications[k].passed ? 'PASSED' : 'FLAGGED'}`).join(", ");
