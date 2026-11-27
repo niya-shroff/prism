@@ -10,7 +10,7 @@ The platform is designed to run locally on Apple Silicon using Python 3.12 and [
 
 See [`project.md`](project.md) for the full architecture, initial repository audit, hardware assessment, and development roadmap.
 
-<img width="3020" height="1718" alt="image" src="https://github.com/user-attachments/assets/4200fd15-4074-4281-9a77-a9982a9aa803" />
+<img width="2998" height="1720" alt="image" src="https://github.com/user-attachments/assets/1c3de0c0-3dc5-4401-a196-bbbabca761fb" />
 
 ## Why PRISM?
 
