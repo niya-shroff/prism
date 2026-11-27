@@ -1,0 +1,38 @@
+{
+  "n_train": 47,
+  "n_test": 32,
+  "embed_latency_p50_ms": 26.02,
+  "embed_latency_mean_ms": 72.13,
+  "models": [
+    {
+      "name": "Architecture B: OpenCLIP Zero-Shot (Vision Only)",
+      "accuracy": 0.7812,
+      "ece": 0.1722,
+      "brier": 0.3199,
+      "latency_ms": 0.001
+    },
+    {
+      "name": "Architecture A: Objective Metadata Classifier (Deterministic EXIF/Pixels Only)",
+      "accuracy": 0.2188,
+      "ece": 0.4468,
+      "brier": 1.0908,
+      "fit_ms": 73.55
+    },
+    {
+      "name": "Architecture C: Hybrid Fused Decision Head (CLIP Vision + Metadata)",
+      "accuracy": 0.6562,
+      "ece": 0.2012,
+      "brier": 0.4909,
+      "fit_ms": 97.34
+    },
+    {
+      "name": "Architecture D: WiSE-FT Residual Decision Head (Zero-Shot Prior + Adapted Delta)",
+      "accuracy": 0.8125,
+      "ece": 0.1875,
+      "brier": 0.363,
+      "fit_ms": 74.54
+    }
+  ],
+  "peak_rss_mb": 1369.3,
+  "total_elapsed_s": 10.34
+}
