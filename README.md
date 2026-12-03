@@ -1,74 +1,110 @@
-# PRISM: Creative Intelligence & Multi-Agent Curation Platform
+# PRISM: Creative Intelligence & Multi-Agent Curation Studio
 
-PRISM is a local-first platform for organizing, analyzing, and curating creative work across photography and music.
+PRISM is a local-first creative intelligence studio for organizing, analyzing, and curating photography and music.
 
-The idea behind PRISM is to make it easier to work with large collections of creative assets. Instead of manually reviewing hundreds or thousands of photos or audio files, users can use PRISM to analyze their collections, compare creative qualities, and find the work that best fits a particular goal or personal style.
+Instead of relying on a single slow, text-only Large Language Model (LLM) to guess what a photo looks like, PRISM uses **Vision-Language Models (VLMs)**, **Audio-Language Models**, **lightweight decision heads**, and **deterministic pixel/audio analyzers** working together as a transparent creative crew.
 
-PRISM combines several approaches to creative evaluation, including OpenCLIP, laya, frozen-backbone decision heads, and generative LLMs. These approaches can be tested against each other to understand where each performs best and how they can work together.
+Everything runs locally on Apple Silicon using Python, `uv`, FastAPI (`backend/`), and React + Vite (`frontend/`).
 
-The platform is designed to run locally on Apple Silicon using Python 3.12 and [uv](https://github.com/astral-sh/uv). Keeping processing local gives users more control over their creative work, while the modular architecture makes it easier to experiment with different models and evaluation methods.
-
-See [`project.md`](project.md) for the full architecture, initial repository audit, hardware assessment, and development roadmap.
+See [`explained_like_im_16.md`](explained_like_im_16.md) for a plain-English walkthrough, [`workflows.md`](workflows.md) for step-by-step usage, [`agents.md`](agents.md) for engineering rules, and [`project.md`](project.md) for the full technical audit.
 
 <img width="2998" height="1720" alt="image" src="https://github.com/user-attachments/assets/1c3de0c0-3dc5-4401-a196-bbbabca761fb" />
 
-## Why PRISM?
+---
 
-Creative professionals often spend a significant amount of time sorting through their work, comparing similar assets, and deciding what is worth keeping, sharing, or publishing. Existing tools are generally good at storing and organizing files, but they offer less help when it comes to evaluating creative quality or making selections based on personal taste.
+## What Models Does PRISM Use? (VLM vs. LLM vs. Decision Heads)
 
-PRISM aims to address that gap by combining automated analysis with customizable preferences and multiple specialized evaluation agents.
+A common question is: *"Is this just an LLM?"* **No.** Standard LLMs only read text and often hallucinate confidence. PRISM combines four specialized layers:
 
-The goal is not to replace creative judgment. It is to make the decision-making process faster, more consistent, and easier to manage.
+| Layer | Model / Engine | What It Actually Does |
+| :--- | :--- | :--- |
+| **Vision-Language Model (VLM)** | `OpenCLIP ViT-B-32` | Maps both photographs and natural-language creative briefs into the same 512-dimensional embedding space so PRISM can actually "see" lighting, mood, and subject matter. |
+| **Audio-Language Model** | `CLAP` (`laion/clap-htsat-unfused`) | Listens to WAV/MP3/FLAC audio tracks and aligns acoustic mood and energy with your visual moodboard. |
+| **Lightweight Decision Heads** | `WiSE-FT Residual Head`, `Laya` (`vegaml` / ModernBERT) | Instead of asking a chatbot to output fragile JSON, small calibrated classifier heads sit on top of pretrained VLM/encoder embeddings to output calibrated probabilities and **abstain** when uncertain. |
+| **Deterministic Analyzers** | `OpenCV / NumPy / PIL / Wave` | Computes exact math directly from pixels and waveforms: resolution, EXIF orientation, Laplacian focus sharpness, luminance contrast, warmth, and audio RMS/peak amplitude. |
+
+---
+
+## Architecture Evolution (Arch A through Arch F) — Simple Visual Guide
+
+PRISM benchmarks six progressively smarter architectures on the same dataset so anyone can see *why* each layer exists (source: [`docs/diagrams/arch_evolution.d2`](docs/diagrams/arch_evolution.d2), auto-compiled to light/dark SVGs via GitHub Actions):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/arch_evolution.dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/arch_evolution.light.svg">
+  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg">
+</picture>
+
+<details>
+<summary>Interactive Mermaid diagram (fallback)</summary>
+
+```mermaid
+flowchart LR
+    A["Arch A: Deterministic Only\n(EXIF + Pixel Stats)\nAcc: 37.5%"] --> B["Arch B: Zero-Shot VLM\n(OpenCLIP ViT-B-32)\nAcc: 78.1%"]
+    B --> C["Arch C: Linear Probe\n(Trained on small data)\nAcc: 71.9% (Overfits)"]
+    B --> D["Arch D: WiSE-FT Residual Head\n(Zero-Shot Anchor + Delta)\nAcc: 81.2%"]
+    D --> E["Arch E: Multi-Agent Crew\n(5 Specialists + Calibration)\nAcc: 78.1% | Best ECE: 0.1596"]
+    E --> F["Arch F: Full PRISM Hybrid\n(VLM Crew + WiSE-FT + MMR + Harness)\nAcc: 81.2% | Verified & Calibrated"]
+```
+
+</details>
+
+### How to Read Architectures A through F (In Plain English)
+
+1. **Arch A — Deterministic Baseline (37.5% accuracy):**
+   * *What it is:* Pure math on pixels (brightness, warmth, sharpness, aspect ratio).
+   * *Why it is not enough:* It knows a photo is bright and sharp, but it has no idea whether the photo shows a waterfall or a person.
+2. **Arch B — Zero-Shot VLM: OpenCLIP ViT-B-32 (78.1% accuracy):**
+   * *What it is:* A pretrained Vision-Language Model that compares your photo directly against text descriptions out of the box.
+   * *Why it helps:* Understands concepts immediately with zero training data.
+3. **Arch C — Standard Linear Probe (71.9% accuracy):**
+   * *What it is:* Freezing the backbone and training a brand-new classifier from scratch on your small personal dataset.
+   * *The catch:* On small datasets, a standalone linear probe overfits and forgets general visual knowledge (drops from 78.1% to 71.9%).
+4. **Arch D — WiSE-FT Residual Decision Head (81.2% accuracy):**
+   * *What it is:* Builds on the `laya` and `gemma4-decision-head` approach. Instead of throwing away the zero-shot VLM weights, we keep the pretrained zero-shot anchor and only learn a small residual adjustment (`W_combined = W_zero_shot + W_delta`).
+   * *Why it wins:* Adapts to your specific collection without forgetting what the VLM already knows.
+5. **Arch E — Multi-Agent Specialist Ensemble (78.1% accuracy, lowest calibration error 0.1596 ECE):**
+   * *What it is:* Splits evaluation into separate specialists (Lighting, Composition, Mood, Subject, Objective Analyzer) plus an Art Director.
+   * *Why it matters:* Gives you transparent reasons and admits uncertainty (`abstain`) instead of faking confidence.
+6. **Arch F — Full PRISM Hybrid (81.2% accuracy, 1.81 ms/image):**
+   * *What it is:* Combines the **VLM Specialist Crew** + **WiSE-FT Residual Head** + **Temperature Calibration** + **MMR Diversity** + **Personal Taste Vector** + **Deterministic Harness Verification**.
+   * *Note on `laya` and `gemma4-decision-head`:* In [`project.md`](project.md), PRISM also evaluates `laya` (ModernBERT / `vegaml`) and `gemma4-decision-head` (a text-only decision head on Gemma 4). OpenCLIP + WiSE-FT serves as PRISM's default vision core because it natively handles images and text together.
 
 | Architecture | Model Description | Accuracy | ECE (Calib Error) | Brier Score | Latency/Image | Peak RAM |
 | --- | --- | --- | --- | --- | --- | --- |
 | Arch A | Deterministic baseline (EXIF + pixel stats only) | 37.5% | 0.3918 | 0.9984 | 2.06 ms | 1369.3 MB |
-| Arch B | OpenCLIP ViT-B-32 zero-shot | 78.1% | 0.1722 | 0.3199 | 0.81 ms | 1369.3 MB |
+| Arch B | OpenCLIP ViT-B-32 zero-shot (VLM) | 78.1% | 0.1722 | 0.3199 | 0.81 ms | 1369.3 MB |
 | Arch C | Standard linear probe | 71.9% | 0.2559 | 0.4431 | 2.51 ms | 1369.3 MB |
 | Arch D | WiSE-FT residual head (anchor + delta) | 81.2% | 0.1875 | 0.3630 | 2.24 ms | 1369.3 MB |
 | Arch E | Multi-agent specialist ensemble | 78.1% | 0.1596 | 0.3014 | 0.00 ms | 1369.3 MB |
 | Arch F | Full PRISM hybrid (Multi-agent + WiSE-FT + Calibrated + Harness) | 81.2% | 0.1997 | 0.3792 | 1.81 ms | 1369.3 MB |
 
-## Business and User Value
-
-### For individual users and creative professionals
-
-- Spend less time manually reviewing large photo and audio collections.
-- Find stronger images and recordings more quickly.
-- Build selections based on personal taste, project requirements, or a specific creative direction.
-- Discover overlooked work that might otherwise get lost in a large collection.
-- Keep creative assets and processing local rather than relying on external cloud services.
-- Improve recommendations over time as personal preferences are learned.
-
-### For businesses and creative teams
-
-- Reduce the time spent reviewing and shortlisting large volumes of creative assets.
-- Make creative selection workflows more consistent across teams.
-- Help photographers, studios, agencies, and content teams manage growing asset libraries.
-- Create a more structured way to evaluate and compare creative work.
-- Support faster content selection for campaigns, portfolios, publishing, and client deliverables.
-- Provide a foundation for future integrations with existing creative workflows and asset management systems.
-
-From a business perspective, PRISM has the potential to reduce manual review time and make creative workflows more efficient. Its local-first approach could also make it useful for teams working with private client material or commercially sensitive assets.
+---
 
 ## Project Structure
 
 | Path | Description |
 | --- | --- |
-| `prism/core/` | Pydantic models that keep objective measurements separate from subjective creative judgments. |
-| `prism/perception/` | Tools for extracting image, EXIF, and pixel-level information, generating OpenCLIP embeddings, and inspecting WAV audio files. |
-| `prism/decision/` | Pluggable decision engines, including `ClipDecisionEngine` and `LayaVisionEngine`. |
-| `prism/agents/` | Photography specialists that evaluate different aspects of an image, including lighting, composition, and mood. |
-| `prism/aggregator/` | Combines specialist evaluations and other signals to rank creative assets. Uses Maximal Marginal Relevance (MMR) to avoid selecting too many similar images, along with personal taste preferences. |
-| `prism/orchestrator/` | Handles the overall workflow, from importing assets to running evaluations and building curated selections. |
-| `prism/memory/` | SQLite-based storage using `prism.db`, with versioned preference learning and the ability to roll back changes. |
-| `prism/evaluation/` | Benchmarking tools for accuracy, Expected Calibration Error (ECE), Brier scores, and class-balanced probes. |
-| `prism/studio/` | FastAPI backend and web interface with separate tabs for Curate Brief, Collection, Preferences, and Benchmarks. |
-| `experiments/` | Scripts for reproducing Phase 1 baseline results and tracking experiments in `experiments/log.md`. |
+| `frontend/` | React + Vite + Tailwind CSS UI (`src/`, `dist/`), Crew Mode (EL16), Math & Principles modal, and drag-and-drop uploads. |
+| `backend/` | FastAPI entry point (`main.py`) with CORS, static asset serving, and REST endpoints. |
+| `prism/core/` | Pydantic schemas separating objective measurements from subjective creative judgments. |
+| `prism/perception/` | Deterministic image/EXIF/WAV analyzers, OpenCLIP VLM embedder, and CLAP audio embedder. |
+| `prism/decision/` | Pluggable decision engines: `ClipDecisionEngine`, `ResidualDecisionEngine` (WiSE-FT), and `LayaVisionEngine`. |
+| `prism/agents/` | Photography specialists (Lighting, Composition, Mood, Subject, Objective, VisualArtDirector). |
+| `prism/aggregator/` | Confidence-tiered MMR diversity ranker with personal taste vector projection. |
+| `prism/orchestrator/` | `HarnessOrchestrator` state machine and audiovisual moodboard generator. |
+| `prism/memory/` | SQLite persistence (`data/prism.db`) and versioned margin-ranking taste profile with rollback. |
+| `prism/evaluation/` | Benchmarking suite across Architectures A-F (Accuracy, ECE, Brier, Latency). |
+| `Makefile` | One-command launch (`make start_app`), frontend build (`make build_frontend`), and test runner (`make test`). |
+| `agents.md` | Multi-agent roster, epistemic rules, and engineering best practices. |
+| `workflows.md` | Step-by-step guide for all Studio workflows. |
+| `explained_like_im_16.md` | Plain-English conceptual guide to PRISM. |
+
+---
 
 ## Getting Started
 
-PRISM uses `uv` to manage its Python environment and dependencies.
+PRISM uses `uv` to manage its Python environment and `make` to launch both servers together.
 
 ### 1. Create the environment and install the project
 
@@ -77,23 +113,18 @@ uv venv --python 3.12
 uv pip install -e .
 ```
 
-### 2. Add your data
-
-Add your photographs to `data/photos/`. If you have labels for your images, you can also add them in `data/photos_labels.csv`.
-
-### 3. Run the tests
-
-Make sure everything is working:
+### 2. Run the automated test suite
 
 ```bash
-uv run tests/test_mvp_smoke.py
-uv run tests/test_phases_3_to_6.py
+make test
 ```
 
-### 4. Launch PRISM Studio
+### 3. Launch PRISM Studio (Frontend + Backend)
 
 ```bash
-uv run uvicorn prism.studio.api:app --host 127.0.0.1 --port 8095
+make start_app
 ```
 
-Then open <http://127.0.0.1:8095> in your browser.
+This builds the React/Vite bundle and launches both services concurrently:
+* **Production UI & FastAPI Backend:** <http://127.0.0.1:8000>
+* **Vite Dev UI (Hot Reloading):** <http://localhost:5173>

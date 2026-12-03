@@ -1,0 +1,47 @@
+direction: right
+
+arch_a: "Arch A: Deterministic Only\nEXIF + Pixel Math\n37.5% Acc" {
+  style: {
+    border-radius: 10
+  }
+}
+
+arch_b: "Arch B: Zero-Shot VLM\nOpenCLIP ViT-B-32\n78.1% Acc" {
+  style: {
+    border-radius: 10
+  }
+}
+
+arch_c: "Arch C: Linear Probe\nOverfits Small Data\n71.9% Acc" {
+  style: {
+    border-radius: 10
+    stroke-dash: 3
+  }
+}
+
+arch_d: "Arch D: WiSE-FT Residual Head\nZero-Shot Anchor + Delta\n81.2% Acc" {
+  style: {
+    border-radius: 10
+    bold: true
+  }
+}
+
+arch_e: "Arch E: 5-Specialist Crew\nCalibrated Opinions + Abstain\n78.1% Acc | 0.1596 ECE" {
+  style: {
+    border-radius: 10
+  }
+}
+
+arch_f: "Arch F: Full PRISM Hybrid\nVLM Crew + WiSE-FT + MMR + Harness\n81.2% Acc | 1.81 ms/img" {
+  style: {
+    border-radius: 12
+    stroke-width: 3
+    bold: true
+  }
+}
+
+arch_a -> arch_b: "Add Vision-Language Model"
+arch_b -> arch_c: "Train from scratch"
+arch_c -> arch_d: "Blend anchor + delta"
+arch_d -> arch_e: "Split into specialists"
+arch_e -> arch_f: "Add MMR, Taste & Harness"

@@ -1,0 +1,30 @@
+direction: right
+
+cards: "Curated Photo Cards" {
+  accept: "Accept (+1)"
+  reject: "Reject (-1)"
+}
+
+db: "SQLite Memory\ndata/prism.db" {
+  shape: cylinder
+}
+
+trainer: "Margin Ranking Optimizer\nL2-Regularized Hinge Loss"
+
+taste: "Active Taste Vector\nVersioned Snapshot (v1, v2, ...)" {
+  style: {
+    border-radius: 10
+    bold: true
+  }
+}
+
+cards.accept -> db: "Instant optimistic log"
+cards.reject -> db: "Instant optimistic log"
+db -> trainer: "Train Taste Profile"
+trainer -> taste: "Updates 15% ranking boost"
+taste -> cards: "Shifts future searches"
+taste -> db: "One-click version rollback" {
+  style: {
+    stroke-dash: 3
+  }
+}

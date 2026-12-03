@@ -1,0 +1,40 @@
+name: Compile D2 Diagrams
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/diagrams/*.d2'
+      - '.github/workflows/diagrams.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup D2
+        uses: terrastruct/setup-d2@v1
+
+      - name: Compile D2 files to Light and Dark SVGs
+        run: |
+          for f in docs/diagrams/*.d2; do
+            base="${f%.d2}"
+            d2 --layout=elk --theme=0 "$f" "${base}.light.svg"
+            d2 --layout=elk --theme=200 "$f" "${base}.dark.svg"
+          done
+
+      - name: Commit compiled SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/diagrams/*.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: compile D2 diagrams to light/dark SVGs"
+            git push
+          fi

@@ -1,0 +1,41 @@
+direction: down
+
+user: "Creative Brief or Drag & Drop Upload" {
+  shape: person
+}
+
+perception: "Perception Layer (Local Models)" {
+  vlm: "VLM: OpenCLIP ViT-B-32\nVisual + Text Embeddings (512-d)"
+  clap: "Audio Model: CLAP\nAcoustic Mood & Energy"
+  det: "Deterministic Analyzers\nSharpness, Contrast, Warmth, EXIF"
+}
+
+crew: "Multi-Agent Specialist Crew" {
+  lighting: "Lighting Geek\nExposure & Color Tone"
+  framing: "Framing Director\nOrientation & Crispness"
+  vibe: "Vibe Checker\nMood Distribution + Abstain Flag"
+  subject: "Subject Scout\nPeople, Nature, Cities, Animals"
+  director: "Creative Director\nGrounded Evidence Receipt"
+}
+
+ranking: "Confidence-Tiered MMR Ranker" {
+  score: "65% Brief Match + 20% Quality + 15% Taste"
+  mmr: "Maximal Marginal Relevance\nEliminates Near-Duplicates"
+}
+
+output: "Curated Studio Output" {
+  tier1: "Tier 1: Verified Matches\nConfidence >= 0.80"
+  tier2: "Tier 2: Potential Matches\nConfidence < 0.80"
+}
+
+user -> perception.vlm
+user -> perception.clap
+user -> perception.det
+
+perception.vlm -> crew
+perception.det -> crew
+
+crew -> ranking.score
+ranking.score -> ranking.mmr
+ranking.mmr -> output.tier1
+ranking.mmr -> output.tier2

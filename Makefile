@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.PHONY: help start_app build_frontend start_backend start_frontend test clean
+.PHONY: help start_app build_frontend start_backend start_frontend diagrams test clean
 
 help:
 	@echo "PRISM Studio Command Center"
@@ -8,6 +8,7 @@ help:
 	@echo "make build_frontend  : Compile React/Vite production bundle to frontend/dist"
 	@echo "make start_backend   : Start FastAPI backend server on http://127.0.0.1:8000"
 	@echo "make start_frontend  : Start Vite development server on http://localhost:5173"
+	@echo "make diagrams        : Compile D2 diagrams into light/dark SVGs (requires d2)"
 	@echo "make test            : Run full suite of automated tests via uv"
 	@echo "make clean           : Remove temporary caches and build artifacts"
 
@@ -35,6 +36,15 @@ start_app: build_frontend
 	@echo "Press Ctrl+C to terminate both services cleanly."
 	@echo "=========================================================="
 	@bash -c "trap 'kill 0' EXIT INT TERM; (cd frontend && ./node_modules/.bin/vite --host) & (uv run --no-sync uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload) & wait"
+
+diagrams:
+	@command -v d2 >/dev/null 2>&1 || { echo "d2 not installed. Run: brew install d2"; exit 1; }
+	@for f in docs/diagrams/*.d2; do \
+		base="$${f%.d2}"; \
+		d2 --layout=elk --theme=0 "$$f" "$${base}.light.svg"; \
+		d2 --layout=elk --theme=200 "$$f" "$${base}.dark.svg"; \
+	done
+	@echo "Compiled all D2 diagrams to light/dark SVGs in docs/diagrams/."
 
 test:
 	@echo "Running MVP and integration test suites..."

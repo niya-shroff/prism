@@ -338,20 +338,20 @@ export default function App() {
               return (
                 <div className="space-y-8 animate-fade-in">
                   {/* Tier 1: Verified Matches (>= 0.80) */}
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap justify-between items-center gap-2 p-3.5 rounded-2xl bg-[#3fb950]/10 border border-[#3fb950]/30 text-xs">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#3fb950] animate-pulse" />
-                        <span className="font-bold text-white text-sm">Verified Matches (Confidence &gt;= 0.80)</span>
-                        <span className="font-mono px-2 py-0.5 rounded-full bg-[#3fb950]/20 text-[#3fb950] font-bold text-xs">
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap justify-between items-center gap-3 p-4 rounded-2xl bg-[#3fb950]/10 border border-[#3fb950]/30 text-sm">
+                      <div className="flex items-center gap-3">
+                        <span className="w-3 h-3 rounded-full bg-[#3fb950] animate-pulse" />
+                        <span className="font-bold text-white text-base">Verified Matches (Confidence &gt;= 0.80)</span>
+                        <span className="font-mono px-2.5 py-0.5 rounded-full bg-[#3fb950]/20 text-[#3fb950] font-bold text-xs">
                           {highConfidence.length} {highConfidence.length === 1 ? 'photo' : 'photos'}
                         </span>
                       </div>
-                      <span className="text-[#8b9bb4] text-[11px]">Met the strict creative and technical aesthetic threshold</span>
+                      <span className="text-[#8b9bb4] text-xs">Met the strict creative and technical aesthetic threshold</span>
                     </div>
 
                     {highConfidence.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {highConfidence.map((item, idx) => (
                           <PhotoCard
                             key={item.asset?.id || idx}
@@ -364,28 +364,28 @@ export default function App() {
                         ))}
                       </div>
                     ) : (
-                      <div className="glass rounded-2xl p-6 text-center border border-white/5 space-y-1.5">
-                        <p className="text-sm font-semibold text-white">No photographs reached the strict &gt;= 0.80 bar for this specific brief</p>
-                        <p className="text-xs text-[#8b9bb4]">Review the closest potential candidate matches discovered below or try expanding your brief description.</p>
+                      <div className="glass rounded-2xl p-8 text-center border border-white/5 space-y-2">
+                        <p className="text-base font-semibold text-white">No photographs reached the strict &gt;= 0.80 bar for this specific brief</p>
+                        <p className="text-sm text-[#8b9bb4]">Review the closest potential candidate matches discovered below or try expanding your brief description.</p>
                       </div>
                     )}
                   </div>
 
                   {/* Tier 2: Potential Matches (< 0.80) */}
                   {potentialMatches.length > 0 && (
-                    <div className="space-y-4 pt-6 border-t border-white/10">
-                      <div className="flex flex-wrap justify-between items-center gap-2 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs">
-                        <div className="flex items-center gap-2.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#d29922]" />
-                          <span className="font-bold text-white text-sm">Potential Matches (Lower Confidence &lt; 0.80)</span>
-                          <span className="font-mono px-2 py-0.5 rounded-full bg-[#d29922]/20 text-[#d29922] font-bold text-xs">
+                    <div className="space-y-5 pt-6 border-t border-white/10">
+                      <div className="flex flex-wrap justify-between items-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/10 text-sm">
+                        <div className="flex items-center gap-3">
+                          <span className="w-3 h-3 rounded-full bg-[#d29922]" />
+                          <span className="font-bold text-white text-base">Potential Matches (Lower Confidence &lt; 0.80)</span>
+                          <span className="font-mono px-2.5 py-0.5 rounded-full bg-[#d29922]/20 text-[#d29922] font-bold text-xs">
                             {potentialMatches.length} {potentialMatches.length === 1 ? 'photo' : 'photos'}
                           </span>
                         </div>
-                        <span className="text-[#8b9bb4] text-[11px]">Partial conceptual alignment or secondary aesthetic overlap</span>
+                        <span className="text-[#8b9bb4] text-xs">Partial conceptual alignment or secondary aesthetic overlap</span>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {potentialMatches.map((item, idx) => (
                           <PhotoCard
                             key={item.asset?.id || `pot_${idx}`}
