@@ -18,8 +18,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup D2
-        uses: terrastruct/setup-d2@v1
+      - name: Install D2
+        run: curl -fsSL https://d2lang.com/install.sh | sh -s --
 
       - name: Compile D2 files to Light and Dark SVGs
         run: |
