@@ -32,7 +32,7 @@ PRISM benchmarks six progressively smarter architectures on the same dataset so 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/arch_evolution.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/arch_evolution.light.svg">
-  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg" width="100%">
+  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg" width="55%">
 </picture>
 
 ### How to Read Architectures A through F (In Plain English)

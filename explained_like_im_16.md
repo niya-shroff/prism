@@ -26,7 +26,7 @@ Source: [`docs/diagrams/prism_crew_flow.d2`](docs/diagrams/prism_crew_flow.d2)
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/prism_crew_flow.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/prism_crew_flow.light.svg">
-  <img alt="PRISM Creative Crew Visual Flow" src="./docs/diagrams/prism_crew_flow.light.svg" width="100%">
+  <img alt="PRISM Creative Crew Visual Flow" src="./docs/diagrams/prism_crew_flow.light.svg" width="55%">
 </picture>
 
 ---
@@ -48,7 +48,7 @@ In the **Benchmarks** tab, PRISM tests six versions of its decision brain side b
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/arch_evolution.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/arch_evolution.light.svg">
-  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg" width="100%">
+  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg" width="55%">
 </picture>
 
 * **Arch A (Pixel Math Only):** Knows if a photo is bright or sharp, but cannot tell a cat from a skyscraper.
@@ -67,7 +67,7 @@ Source: [`docs/diagrams/taste_loop.d2`](docs/diagrams/taste_loop.d2)
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/taste_loop.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/taste_loop.light.svg">
-  <img alt="PRISM Personal Taste Loop" src="./docs/diagrams/taste_loop.light.svg" width="100%">
+  <img alt="PRISM Personal Taste Loop" src="./docs/diagrams/taste_loop.light.svg" width="55%">
 </picture>
 
 * Clicking **Accept** lights the card up with a green border glow and stamps an **Accepted** badge.
