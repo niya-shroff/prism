@@ -2,44 +2,42 @@ direction: down
 
 user: "Creative Brief or Drag & Drop Upload" {
   shape: person
-  style.font-size: 18
+  style.font-size: 26
 }
 
 perception: "Perception Layer (Local Models)" {
-  style.font-size: 18
-  vlm: "VLM: OpenCLIP ViT-B-32\nVisual + Text (512-d)" { style.font-size: 16 }
-  clap: "Audio: CLAP\nMood & Energy" { style.font-size: 16 }
-  det: "Deterministic Math\nSharpness, Contrast, Warmth" { style.font-size: 16 }
+  style.font-size: 26
+  grid-columns: 3
+  vlm: "VLM: OpenCLIP\n512-d Embeddings" { style.font-size: 22 }
+  clap: "Audio: CLAP\nMood & Energy" { style.font-size: 22 }
+  det: "Deterministic Math\nSharpness & EXIF" { style.font-size: 22 }
 }
 
 crew: "Multi-Agent Specialist Crew" {
-  style.font-size: 18
-  lighting: "Lighting Geek\nExposure & Tone" { style.font-size: 16 }
-  framing: "Framing Director\nOrientation & Focus" { style.font-size: 16 }
-  vibe: "Vibe Checker\nMood + Abstain" { style.font-size: 16 }
-  subject: "Subject Scout\nCategory Tags" { style.font-size: 16 }
-  director: "Creative Director\nEvidence Receipt" { style.font-size: 16 }
+  style.font-size: 26
+  grid-columns: 3
+  lighting: "Lighting Geek\nExposure & Tone" { style.font-size: 22 }
+  framing: "Framing Director\nFocus & Aspect" { style.font-size: 22 }
+  vibe: "Vibe Checker\nMood + Abstain" { style.font-size: 22 }
+  subject: "Subject Scout\nCategory Tags" { style.font-size: 22 }
+  director: "Creative Director\nEvidence Receipt" { style.font-size: 22 }
 }
 
 ranking: "Confidence-Tiered MMR Ranker" {
-  style.font-size: 18
-  score: "65% Brief + 20% Quality + 15% Taste" { style.font-size: 16 }
-  mmr: "MMR Diversity (No Duplicates)" { style.font-size: 16 }
+  style.font-size: 26
+  score: "65% Brief + 20% Quality + 15% Taste" { style.font-size: 22 }
+  mmr: "MMR Diversity (No Duplicates)" { style.font-size: 22 }
 }
 
 output: "Curated Studio Output" {
-  style.font-size: 18
-  tier1: "Tier 1: Verified Matches\nConfidence >= 0.80" { style.font-size: 16; style.bold: true }
-  tier2: "Tier 2: Potential Matches\nConfidence < 0.80" { style.font-size: 16 }
+  style.font-size: 26
+  grid-columns: 2
+  tier1: "Tier 1: Verified Matches\nConfidence >= 0.80" { style.font-size: 22; style.bold: true }
+  tier2: "Tier 2: Potential Matches\nConfidence < 0.80" { style.font-size: 22 }
 }
 
-user -> perception.vlm
-user -> perception.clap
-user -> perception.det
-
-perception.vlm -> crew
-perception.det -> crew
-
+user -> perception
+perception -> crew
 crew -> ranking.score
 ranking.score -> ranking.mmr
 ranking.mmr -> output.tier1

@@ -1,67 +1,55 @@
 direction: down
+grid-columns: 3
+grid-gap: 40
 
-row1: "" {
-  direction: right
-  style.stroke: transparent
-  style.fill: transparent
-
-  arch_a: "Arch A: Deterministic Only\nEXIF + Pixel Math\n37.5% Acc" {
-    style: {
-      border-radius: 10
-      font-size: 18
-    }
+arch_a: "Arch A: Pixel Math Only\nEXIF + Sharpness\n37.5% Acc" {
+  style: {
+    border-radius: 12
+    font-size: 26
   }
-
-  arch_b: "Arch B: Zero-Shot VLM\nOpenCLIP ViT-B-32\n78.1% Acc" {
-    style: {
-      border-radius: 10
-      font-size: 18
-    }
-  }
-
-  arch_c: "Arch C: Linear Probe\nOverfits Small Data\n71.9% Acc" {
-    style: {
-      border-radius: 10
-      stroke-dash: 3
-      font-size: 18
-    }
-  }
-
-  arch_a -> arch_b: "+ VLM" { style.font-size: 16 }
-  arch_b -> arch_c: "+ Probe" { style.font-size: 16 }
 }
 
-row2: "" {
-  direction: right
-  style.stroke: transparent
-  style.fill: transparent
-
-  arch_d: "Arch D: WiSE-FT Head\nAnchor + Delta\n81.2% Acc" {
-    style: {
-      border-radius: 10
-      bold: true
-      font-size: 18
-    }
+arch_b: "Arch B: Zero-Shot VLM\nOpenCLIP ViT-B-32\n78.1% Acc" {
+  style: {
+    border-radius: 12
+    font-size: 26
   }
-
-  arch_e: "Arch E: 5-Specialist Crew\nCalibrated + Abstain\n78.1% Acc | 0.1596 ECE" {
-    style: {
-      border-radius: 10
-      font-size: 18
-    }
-  }
-
-  arch_f: "Arch F: Full PRISM Hybrid\nVLM + WiSE-FT + MMR + Harness\n81.2% Acc | 1.81 ms/img" {
-    style: {
-      border-radius: 12
-      stroke-width: 3
-      bold: true
-      font-size: 18
-    }
-  }
-
-  arch_d -> arch_e: "+ Specialists" { style.font-size: 16 }
-  arch_e -> arch_f: "+ MMR & Harness" { style.font-size: 16 }
 }
 
-row1.arch_c -> row2.arch_d: "Blend Anchor + Delta" { style.font-size: 16 }
+arch_c: "Arch C: Linear Probe\nOverfits Small Data\n71.9% Acc" {
+  style: {
+    border-radius: 12
+    stroke-dash: 4
+    font-size: 26
+  }
+}
+
+arch_d: "Arch D: WiSE-FT Head\nAnchor + Delta\n81.2% Acc" {
+  style: {
+    border-radius: 12
+    bold: true
+    font-size: 26
+  }
+}
+
+arch_e: "Arch E: 5-Specialist Crew\nCalibrated + Abstain\n78.1% Acc | 0.1596 ECE" {
+  style: {
+    border-radius: 12
+    font-size: 26
+  }
+}
+
+arch_f: "Arch F: Full PRISM Hybrid\nVLM + WiSE-FT + MMR + Harness\n81.2% Acc | 1.81 ms/img" {
+  style: {
+    border-radius: 14
+    stroke-width: 4
+    bold: true
+    font-size: 26
+  }
+}
+
+arch_a -> arch_b: "+ VLM" { style.font-size: 22 }
+arch_b -> arch_c: "+ Probe" { style.font-size: 22 }
+arch_c -> arch_d: "Blend" { style.font-size: 22 }
+arch_d -> arch_e: "+ Crew" { style.font-size: 22 }
+arch_e -> arch_f: "+ MMR" { style.font-size: 22 }

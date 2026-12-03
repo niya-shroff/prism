@@ -1,36 +1,38 @@
-direction: right
+direction: down
+grid-columns: 2
+grid-gap: 40
 
 cards: "Curated Photo Cards" {
-  style.font-size: 18
-  accept: "Accept (+1)" { style.font-size: 16 }
-  reject: "Reject (-1)" { style.font-size: 16 }
+  style.font-size: 26
+  accept: "Accept (+1)" { style.font-size: 22 }
+  reject: "Reject (-1)" { style.font-size: 22 }
 }
 
 db: "SQLite Memory\ndata/prism.db" {
   shape: cylinder
-  style.font-size: 16
+  style.font-size: 24
 }
 
 trainer: "Margin Ranking Optimizer\nL2 Hinge Loss" {
-  style.font-size: 16
+  style.font-size: 24
 }
 
 taste: "Active Taste Vector\nVersioned (v1, v2, ...)" {
   style: {
-    border-radius: 10
+    border-radius: 12
     bold: true
-    font-size: 16
+    font-size: 24
   }
 }
 
-cards.accept -> db: "Log accept" { style.font-size: 14 }
-cards.reject -> db: "Log reject" { style.font-size: 14 }
-db -> trainer: "Train" { style.font-size: 14 }
-trainer -> taste: "+15% boost" { style.font-size: 14 }
-taste -> cards: "Shifts search" { style.font-size: 14 }
+cards.accept -> db: "Log accept" { style.font-size: 20 }
+cards.reject -> db: "Log reject" { style.font-size: 20 }
+db -> trainer: "Train" { style.font-size: 20 }
+trainer -> taste: "+15% boost" { style.font-size: 20 }
+taste -> cards: "Shifts search" { style.font-size: 20 }
 taste -> db: "Rollback" {
   style: {
-    stroke-dash: 3
-    font-size: 14
+    stroke-dash: 4
+    font-size: 20
   }
 }
