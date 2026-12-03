@@ -26,34 +26,8 @@ Source: [`docs/diagrams/prism_crew_flow.d2`](docs/diagrams/prism_crew_flow.d2)
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/prism_crew_flow.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/prism_crew_flow.light.svg">
-  <img alt="PRISM Creative Crew Visual Flow" src="./docs/diagrams/prism_crew_flow.light.svg">
+  <img alt="PRISM Creative Crew Visual Flow" src="./docs/diagrams/prism_crew_flow.light.svg" width="100%">
 </picture>
-
-<details>
-<summary>Interactive Mermaid diagram (fallback)</summary>
-
-```mermaid
-flowchart TD
-    U["You Type a Brief or Drop Files"] --> P["Perception Layer"]
-    P --> VLM["VLM: OpenCLIP ViT-B-32\nSees Visual Concepts"]
-    P --> AUD["Audio Model: CLAP\nListens to Soundtracks"]
-    P --> DET["Deterministic Math\nSharpness, Contrast, Warmth"]
-
-    VLM --> CREW["The 5-Specialist Crew"]
-    DET --> CREW
-
-    CREW --> L["Lighting Geek\nShadows & Warmth"]
-    CREW --> F["Framing Director\nOrientation & Focus"]
-    CREW --> M["Vibe Checker\nMood + Abstain Flag"]
-    CREW --> S["Subject Scout\nPeople, Nature, Cities"]
-    CREW --> D["Creative Director\nBuilds Evidence Receipt"]
-
-    L & F & M & S & D --> RANK["Smart Ranker + MMR Diversity\nBlends Brief Match + Quality + Your Taste"]
-    RANK --> T1["Tier 1: Verified Matches\nScore >= 0.80"]
-    RANK --> T2["Tier 2: Potential Matches\nScore < 0.80"]
-```
-
-</details>
 
 ---
 
@@ -74,22 +48,8 @@ In the **Benchmarks** tab, PRISM tests six versions of its decision brain side b
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/arch_evolution.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/arch_evolution.light.svg">
-  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg">
+  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg" width="100%">
 </picture>
-
-<details>
-<summary>Interactive Mermaid diagram (fallback)</summary>
-
-```mermaid
-flowchart LR
-    A["Arch A: Pixel Math Only\n37.5% Acc"] --> B["Arch B: Zero-Shot VLM\nOpenCLIP\n78.1% Acc"]
-    B --> C["Arch C: Linear Probe\nOverfits Small Data\n71.9% Acc"]
-    B --> D["Arch D: WiSE-FT Decision Head\nAnchor + Small Delta\n81.2% Acc"]
-    D --> E["Arch E: 5-Specialist Crew\nBest Calibration\n0.1596 ECE"]
-    E --> F["Arch F: Full PRISM Hybrid\nVLM + WiSE-FT + MMR + Harness\n81.2% Acc"]
-```
-
-</details>
 
 * **Arch A (Pixel Math Only):** Knows if a photo is bright or sharp, but cannot tell a cat from a skyscraper.
 * **Arch B (Zero-Shot VLM):** Uses OpenCLIP to understand concepts immediately with zero training.
@@ -107,22 +67,8 @@ Source: [`docs/diagrams/taste_loop.d2`](docs/diagrams/taste_loop.d2)
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/taste_loop.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/taste_loop.light.svg">
-  <img alt="PRISM Personal Taste Loop" src="./docs/diagrams/taste_loop.light.svg">
+  <img alt="PRISM Personal Taste Loop" src="./docs/diagrams/taste_loop.light.svg" width="100%">
 </picture>
-
-<details>
-<summary>Interactive Mermaid diagram (fallback)</summary>
-
-```mermaid
-flowchart LR
-    C["Curated Photo Cards"] -->|Click Accept| DB["SQLite Memory\ndata/prism.db"]
-    C -->|Click Reject| DB
-    DB -->|Train Taste Profile| OPT["Margin Ranking Optimizer\nLearns Your Style Vector"]
-    OPT -->|v1, v2, v3...| VEC["Active Taste Vector\nBoosts Future Searches by 15%"]
-    VEC -->|Rollback Anytime| DB
-```
-
-</details>
 
 * Clicking **Accept** lights the card up with a green border glow and stamps an **Accepted** badge.
 * Clicking **Reject** dims the card with a red border glow and stamps a **Rejected** badge.

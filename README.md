@@ -32,22 +32,8 @@ PRISM benchmarks six progressively smarter architectures on the same dataset so 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/arch_evolution.dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/diagrams/arch_evolution.light.svg">
-  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg">
+  <img alt="Architecture Evolution A through F" src="./docs/diagrams/arch_evolution.light.svg" width="100%">
 </picture>
-
-<details>
-<summary>Interactive Mermaid diagram (fallback)</summary>
-
-```mermaid
-flowchart LR
-    A["Arch A: Deterministic Only\n(EXIF + Pixel Stats)\nAcc: 37.5%"] --> B["Arch B: Zero-Shot VLM\n(OpenCLIP ViT-B-32)\nAcc: 78.1%"]
-    B --> C["Arch C: Linear Probe\n(Trained on small data)\nAcc: 71.9% (Overfits)"]
-    B --> D["Arch D: WiSE-FT Residual Head\n(Zero-Shot Anchor + Delta)\nAcc: 81.2%"]
-    D --> E["Arch E: Multi-Agent Crew\n(5 Specialists + Calibration)\nAcc: 78.1% | Best ECE: 0.1596"]
-    E --> F["Arch F: Full PRISM Hybrid\n(VLM Crew + WiSE-FT + MMR + Harness)\nAcc: 81.2% | Verified & Calibrated"]
-```
-
-</details>
 
 ### How to Read Architectures A through F (In Plain English)
 
