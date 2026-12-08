@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Upload, Image as ImageIcon, Music, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Upload, Image as ImageIcon, Music } from 'lucide-react';
 
 export default function DropZone({ onUploadComplete, showToast }) {
   const [isDragOver, setIsDragOver] = useState(false);

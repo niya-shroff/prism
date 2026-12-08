@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Music, Play, Pause, Tag, Clock } from 'lucide-react';
+import { Music, Clock } from 'lucide-react';
 
 export default function AudioLibraryView({ showToast }) {
   const [tracks, setTracks] = useState([]);

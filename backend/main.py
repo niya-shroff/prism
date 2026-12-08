@@ -7,7 +7,7 @@ from pathlib import Path
 import uvicorn
 from fastapi.staticfiles import StaticFiles
 
-from prism.studio.api import app, PHOTOS_DIR, AUDIO_DIR
+from prism.studio.api import app
 
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 if (FRONTEND_DIST / "assets").exists() and not any(r.path == "/assets" for r in app.routes if hasattr(r, "path")):

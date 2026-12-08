@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Wand2, Music2, Layers } from 'lucide-react';
+import { Sparkles, Wand2 } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 
 export default function MoodboardView({ showToast }) {

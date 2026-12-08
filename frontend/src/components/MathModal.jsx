@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, BookOpen, Layers, Sparkles, Scale, Sliders, ShieldCheck } from 'lucide-react';
+import { X, BookOpen } from 'lucide-react';
 
 export default function MathModal({ isOpen, onClose }) {
   if (!isOpen) return null;

@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from prism.core.schemas import Asset, DecisionResult, SpecialistOpinion
+from prism.core.schemas import Asset, SpecialistOpinion
 from prism.decision.clip_engine import ClipDecisionEngine
 from prism.perception.embeddings import ClipEmbedder
 

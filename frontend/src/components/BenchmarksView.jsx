@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BarChart3, Activity, Cpu, Zap, ShieldCheck } from 'lucide-react';
+import { BarChart3, Activity, Zap } from 'lucide-react';
 
 export default function BenchmarksView({ showToast }) {
   const [phase3Results, setPhase3Results] = useState(null);

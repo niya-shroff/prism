@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, X, Sparkles, AlertTriangle, Eye, Info, Sliders, Zap } from 'lucide-react';
+import { Check, X, AlertTriangle, Eye, Info, Zap } from 'lucide-react';
 
 const SPECIALIST_EL16 = {
   LightingSpecialist: { role: 'Lighting Geek', tip: 'Checks shadows, exposure and color warmth' },

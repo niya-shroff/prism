@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sliders, History, Check, X, Undo2, Award, Zap, Activity, TrendingUp, Layers } from 'lucide-react';
+import { Sliders, History, Check, X, Undo2, Award, Zap, Activity, Layers } from 'lucide-react';
 
 export default function TasteProfileView({ showToast }) {
   const [data, setData] = useState({ versions: [], events: [] });

@@ -49,6 +49,7 @@ if (FRONTEND_DIST / "assets").exists():
 
 _store: Optional[PrismStore] = None
 _embedder: Optional[ClipEmbedder] = None
+_clap_embedder: Optional[ClapAudioEmbedder] = None
 
 
 def get_store() -> PrismStore:
@@ -63,6 +64,13 @@ def get_embedder() -> ClipEmbedder:
     if _embedder is None:
         _embedder = ClipEmbedder()
     return _embedder
+
+
+def get_clap_embedder() -> ClapAudioEmbedder:
+    global _clap_embedder
+    if _clap_embedder is None:
+        _clap_embedder = ClapAudioEmbedder()
+    return _clap_embedder
 
 
 class CurateRequest(BaseModel):
@@ -125,9 +133,12 @@ def ingest() -> dict:
 
 @app.post("/api/upload")
 async def upload_asset(request: Request, filename: Optional[str] = None) -> dict:
-    fname = filename or request.headers.get("X-Filename") or request.query_params.get("filename")
-    if not fname:
+    raw_name = filename or request.headers.get("X-Filename") or request.query_params.get("filename")
+    if not raw_name:
         raise HTTPException(status_code=400, detail="Missing filename parameter or X-Filename header")
+    fname = Path(raw_name).name
+    if not fname or fname in {".", ".."}:
+        raise HTTPException(status_code=400, detail="Invalid filename")
 
     body = await request.body()
     if not body:
@@ -173,7 +184,7 @@ async def upload_asset(request: Request, filename: Optional[str] = None) -> dict
         rel_path = f"audio/uploads/{fname}"
         audio_id = f"audio_{sha256[:10]}"
 
-        clap = ClapAudioEmbedder()
+        clap = get_clap_embedder()
         mood_dist = clap.predict_mood(dest_path) if clap.available else {}
         top_mood = max(mood_dist, key=mood_dist.get) if mood_dist else "serene_minimal"
 

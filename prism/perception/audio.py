@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
-import math
-import struct
 import wave
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import torch
 from pydantic import BaseModel
 
-CLAP_CACHE_PATH = Path("/Users/niyas/.cache/huggingface/hub/models--laion--clap-htsat-fused/snapshots/365dea6ef167def6676140ed93bbc43f84dabb28")
+def _default_clap_cache_path() -> Path:
+    snapshots_dir = Path.home() / ".cache" / "huggingface" / "hub" / "models--laion--clap-htsat-fused" / "snapshots"
+    if snapshots_dir.exists():
+        for child in sorted(snapshots_dir.iterdir()):
+            if child.is_dir():
+                return child
+    return snapshots_dir
+
+
+CLAP_CACHE_PATH = _default_clap_cache_path()
 
 AUDIO_MOOD_PROMPTS = {
     "cinematic_melancholic": "cinematic atmospheric melancholic slow strings orchestral score",
