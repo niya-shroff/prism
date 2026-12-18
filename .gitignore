@@ -11,3 +11,6 @@ data/*.npz
 *.egg-info/
 build/
 dist/
+.env
+.env.*
+.env
