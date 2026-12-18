@@ -75,7 +75,7 @@ PRISM benchmarks six progressively smarter architectures on the same dataset so 
 | `backend/` | FastAPI entry point (`main.py`) with CORS, static asset serving, and REST endpoints. |
 | `prism/core/` | Pydantic schemas separating objective measurements from subjective creative judgments. |
 | `prism/perception/` | Deterministic image/EXIF/WAV analyzers, OpenCLIP VLM embedder, and CLAP audio embedder. |
-| `prism/decision/` | Pluggable decision engines: `ClipDecisionEngine`, `ResidualDecisionEngine` (WiSE-FT), and `LayaVisionEngine`. |
+| `prism/decision/` | Pluggable decision engines: `ClipDecisionEngine`, `ResidualDecisionEngine` (WiSE-FT), `LayaVisionEngine`, `LayaTextEngine`, and `laya_distill`. |
 | `prism/agents/` | Photography specialists (Lighting, Composition, Mood, Subject, Objective, VisualArtDirector). |
 | `prism/aggregator/` | Confidence-tiered MMR diversity ranker with personal taste vector projection. |
 | `prism/orchestrator/` | `HarnessOrchestrator` state machine and audiovisual moodboard generator. |
@@ -114,3 +114,14 @@ make start_app
 This builds the React/Vite bundle and launches both services concurrently:
 * **Production UI & FastAPI Backend:** <http://127.0.0.1:8000>
 * **Vite Dev UI (Hot Reloading):** <http://localhost:5173>
+
+---
+
+## Laya Text Engine & Small-Dataset Distillation
+
+PRISM pairs `LayaVisionEngine` (`vegaml` 0.8B for images) with `LayaTextEngine` (`convaiinnovations/laya-typed-decisions` in [laya_engine.py](prism/decision/laya_engine.py)) for single-pass text-only System 1 creative brief triage (`intent` `choice`, `strictness` `score`, `safety_flag` `noul` at ~69 ms/question):
+
+- **Small-Dataset Fine-Tuning & `Arch E` Distillation ([laya_distill.py](prism/decision/laya_distill.py)):** Exports `data/prism.db` personal curation labels (`export_feedback_jsonl`) or `Arch E` specialist ensemble probability distributions under `"gold"` (`export_arch_e_gold_jsonl`) for `laya-train --loss rlcd`, using `small_dataset_train_config` (`micro_batch=4`, `grad_accum=4`, `epochs=12`, and `calib_frac=0.0` under 100 rows).
+- **Positive-Control Sanity Check ([positive_control.py](prism/evaluation/positive_control.py)):** Evaluates `label=<class>; ` synthetic rows (`run_positive_control_check`) to separate optimizer/learning-rate issues from data signal issues.
+
+![PRISM Studio (Headless Capture)](docs/screenshots/prism-studio.png)
