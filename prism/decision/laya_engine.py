@@ -74,22 +74,22 @@ class LayaVisionEngine:
 BRIEF_TRIAGE_QUESTIONS: dict[str, dict[str, Any]] = {
     "intent": {
         "type": "choice",
-        "prompt": "Classify the primary creative curation intent of this brief.",
-        "options": [
-            {"value": "mood_curation", "criteria": "Focuses on atmosphere, emotion, lighting, or tonal mood."},
-            {"value": "subject_search", "criteria": "Looks for specific objects, scenes, animals, cities, or people."},
-            {"value": "style_critique", "criteria": "Evaluates composition, framing, or technical photographic quality."},
-            {"value": "portfolio_audit", "criteria": "Reviews diversity, deduplication, or overall set coherence."},
-        ],
+        "instructions": "Classify the primary creative curation intent of this brief.",
+        "criteria": {
+            "mood_curation": "Focuses on atmosphere, emotion, lighting, or tonal mood.",
+            "subject_search": "Looks for specific objects, scenes, animals, cities, or people.",
+            "style_critique": "Evaluates composition, framing, or technical photographic quality.",
+            "portfolio_audit": "Reviews diversity, deduplication, or overall set coherence.",
+        },
     },
     "strictness": {
         "type": "score",
-        "prompt": "How strict are the filtering constraints in this creative brief?",
-        "levels": ["loose", "balanced", "strict"],
+        "instructions": "How strict are the filtering constraints in this creative brief?",
+        "criteria": ["loose", "balanced", "strict"],
     },
     "safety_flag": {
         "type": "noul",
-        "prompt": "Does this brief contain NSFW, unsafe, or off-topic content?",
+        "instructions": "Does this brief contain NSFW, unsafe, or off-topic content?",
     },
 }
 

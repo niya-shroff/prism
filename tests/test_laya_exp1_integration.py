@@ -23,7 +23,7 @@ class _MockAgent:
         for qid, q in questions.items():
             qtype = q["type"]
             if qtype == "choice":
-                opts = [o["value"] for o in q["options"]]
+                opts = list(q["criteria"].keys())
                 chosen = opts[0]
                 for o in opts:
                     if f"label={o}" in state:

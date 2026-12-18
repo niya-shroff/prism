@@ -14,8 +14,8 @@ def build_positive_control_rows(classes: Sequence[str] = ("accept", "reject"), n
     questions = {
         "curation_fit": {
             "type": "choice",
-            "prompt": "Classify the curation label.",
-            "options": [{"value": c, "criteria": f"Labeled as {c}."} for c in classes],
+            "instructions": "Classify the curation label.",
+            "criteria": {c: f"Labeled as {c}." for c in classes},
         }
     }
     rows: list[dict[str, Any]] = []

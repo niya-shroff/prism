@@ -11,30 +11,30 @@ from prism.memory.store import PrismStore
 PERSONAL_CURATION_QUESTIONS: dict[str, dict[str, Any]] = {
     "curation_fit": {
         "type": "choice",
-        "prompt": "Should this photograph be accepted, held for review, or rejected for the brief?",
-        "options": [
-            {"value": "accept", "criteria": "Strong visual fit for the creative brief and personal taste."},
-            {"value": "review", "criteria": "Borderline fit; needs human curator inspection."},
-            {"value": "reject", "criteria": "Does not match the brief or quality bar."},
-        ],
+        "instructions": "Should this photograph be accepted, held for review, or rejected for the brief?",
+        "criteria": {
+            "accept": "Strong visual fit for the creative brief and personal taste.",
+            "review": "Borderline fit; needs human curator inspection.",
+            "reject": "Does not match the brief or quality bar.",
+        },
     },
     "taste_match": {
         "type": "noul",
-        "prompt": "Does this photograph align with the curator's personal aesthetic?",
+        "instructions": "Does this photograph align with the curator's personal aesthetic?",
     },
 }
 
 ARCH_E_DISTILL_QUESTIONS: dict[str, dict[str, Any]] = {
     "category": {
         "type": "choice",
-        "prompt": "Classify the primary photographic category.",
-        "options": [
-            {"value": "abstract", "criteria": "Abstract patterns, light trails, reflections, or art installations."},
-            {"value": "animals", "criteria": "Wildlife, birds, pets, or animals as the main subject."},
-            {"value": "cities", "criteria": "Urban scenes, streets, buildings, bridges, or architecture."},
-            {"value": "nature", "criteria": "Natural landscapes, mountains, waterfalls, forests, or flowers."},
-            {"value": "people", "criteria": "Portrait or candid photograph with people as the main subject."},
-        ],
+        "instructions": "Classify the primary photographic category.",
+        "criteria": {
+            "abstract": "Abstract patterns, light trails, reflections, or art installations.",
+            "animals": "Wildlife, birds, pets, or animals as the main subject.",
+            "cities": "Urban scenes, streets, buildings, bridges, or architecture.",
+            "nature": "Natural landscapes, mountains, waterfalls, forests, or flowers.",
+            "people": "Portrait or candid photograph with people as the main subject.",
+        },
     }
 }
 
