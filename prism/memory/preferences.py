@@ -107,8 +107,15 @@ class PreferenceManager:
             (len(pos), len(neg), taste.astype(np.float32).tobytes(), pairwise_acc),
         )
         self.store.conn.commit()
+        new_version = int(cur.lastrowid)
+        self.store.record_governance_event(
+            "preference_promoted",
+            "taste_vector",
+            version=str(new_version),
+            details={"n_accept": len(pos), "n_reject": len(neg), "pairwise_acc": pairwise_acc},
+        )
         return {
-            "version": int(cur.lastrowid),
+            "version": new_version,
             "n_accept": len(pos),
             "n_reject": len(neg),
             "pairwise_acc": pairwise_acc,
@@ -137,4 +144,10 @@ class PreferenceManager:
         self.store.conn.execute("UPDATE preference_versions SET active = 0")
         self.store.conn.execute("UPDATE preference_versions SET active = 1 WHERE version = ?", (version,))
         self.store.conn.commit()
+        self.store.record_governance_event(
+            "preference_rollback",
+            "taste_vector",
+            version=str(version),
+            details={"restored_version": version},
+        )
         return True

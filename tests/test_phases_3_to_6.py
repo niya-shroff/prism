@@ -77,7 +77,7 @@ def main() -> None:
 
     research_res = client.post("/api/research/evaluate")
     assert research_res.status_code == 200
-    assert len(research_res.json()["architectures"]) == 6
+    assert len(research_res.json()["architectures"]) == 7
 
     # Test file upload (photo and audio)
     sample_photo = next(PHOTOS_DIR.glob("**/*.JPG"))

@@ -14,10 +14,16 @@ from pydantic import BaseModel
 
 from prism.agents.photography import run_specialists_parallel
 from prism.core.schemas import FeedbackEvent
+from prism.decision.openrouter_client import OpenRouterClient
 from prism.evaluation.benchmark import run_benchmark
 from prism.evaluation.research_suite import run_architecture_suite
 from prism.memory.preferences import PreferenceManager
 from prism.memory.store import PrismStore
+from prism.orchestrator.automation import (
+    check_and_trigger_retraining,
+    run_declarative_pipeline,
+    scan_and_ingest_new_assets,
+)
 from prism.orchestrator.moodboard import curate_multimodal_moodboard, ensure_demo_audio_library
 from prism.orchestrator.pipeline import curate_for_brief, ingest_from_csv, run_clip_specialists
 from prism.perception.audio import AudioMetrics, ClapAudioEmbedder, inspect_wav
@@ -50,6 +56,7 @@ if (FRONTEND_DIST / "assets").exists():
 _store: Optional[PrismStore] = None
 _embedder: Optional[ClipEmbedder] = None
 _clap_embedder: Optional[ClapAudioEmbedder] = None
+_openrouter: Optional[OpenRouterClient] = None
 
 
 def get_store() -> PrismStore:
@@ -57,6 +64,13 @@ def get_store() -> PrismStore:
     if _store is None:
         _store = PrismStore(DB_PATH)
     return _store
+
+
+def get_openrouter() -> OpenRouterClient:
+    global _openrouter
+    if _openrouter is None:
+        _openrouter = OpenRouterClient()
+    return _openrouter
 
 
 def get_embedder() -> ClipEmbedder:
@@ -78,6 +92,7 @@ class CurateRequest(BaseModel):
     top_k: Optional[int] = None
     diversity_lambda: float = 0.78
     use_preferences: bool = True
+    expand_brief: bool = False
 
 
 class MoodboardRequest(BaseModel):
@@ -85,6 +100,7 @@ class MoodboardRequest(BaseModel):
     top_k: int = 6
     diversity_lambda: float = 0.78
     use_preferences: bool = True
+    expand_brief: bool = False
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -227,6 +243,8 @@ def curate(req: CurateRequest) -> dict:
         top_k=req.top_k,
         diversity_lambda=req.diversity_lambda,
         use_preferences=req.use_preferences,
+        openrouter_client=get_openrouter(),
+        expand_brief=req.expand_brief,
     )
     return {"brief": req.brief, "count": len(ranked), "results": [r.model_dump() for r in ranked]}
 
@@ -252,6 +270,8 @@ def moodboard(req: MoodboardRequest) -> dict:
         top_k=req.top_k,
         diversity_lambda=req.diversity_lambda,
         use_preferences=req.use_preferences,
+        openrouter_client=get_openrouter(),
+        expand_brief=req.expand_brief,
     )
     mb = curate_multimodal_moodboard(store, ranked, req.brief, AUDIO_DIR)
     return mb.model_dump()
@@ -271,6 +291,33 @@ def get_run(run_id: str) -> dict:
     if not run:
         raise HTTPException(status_code=404, detail=f"Run {run_id} not found")
     return run
+
+
+@app.get("/api/runs/{run_id}/traces")
+def get_run_traces(run_id: str) -> dict:
+    store = get_store()
+    run = store.get_run(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Run {run_id} not found")
+    return {"run_id": run_id, "spans": run.get("spans", []), "steps": run.get("steps", [])}
+
+
+@app.get("/api/telemetry")
+def telemetry() -> dict:
+    store = get_store()
+    return {
+        "telemetry": store.get_telemetry_summary(),
+        "openrouter_budget": get_openrouter().budget_status(),
+    }
+
+
+@app.get("/api/governance/audit")
+def governance_audit() -> dict:
+    store = get_store()
+    return {
+        "egress_logs": store.list_egress_audit(limit=50),
+        "governance_events": store.list_governance_events(limit=50),
+    }
 
 
 @app.post("/api/feedback")
@@ -316,5 +363,44 @@ def research_evaluate() -> dict:
     store = get_store()
     if not store.list_assets():
         ingest()
-    return run_architecture_suite(store, get_embedder(), CSV_PATH, PHOTOS_DIR)
+    return run_architecture_suite(
+        store, get_embedder(), CSV_PATH, PHOTOS_DIR, openrouter_client=get_openrouter()
+    )
+
+
+class PipelineSpecRequest(BaseModel):
+    name: str = "studio_pipeline"
+    brief: str
+    top_k: int = 6
+    diversity_lambda: float = 0.78
+    use_preferences: bool = True
+    expand_brief: bool = False
+    auto_ingest: bool = False
+
+
+@app.post("/api/automation/watch-scan")
+def automation_watch_scan() -> dict:
+    return scan_and_ingest_new_assets(
+        get_store(), PHOTOS_DIR, AUDIO_DIR, get_embedder(), openrouter_client=get_openrouter()
+    )
+
+
+@app.post("/api/automation/retrain-check")
+def automation_retrain_check(min_new_feedback: int = 5) -> dict:
+    export_path = ROOT / "data" / "laya_feedback_export.jsonl"
+    return check_and_trigger_retraining(get_store(), export_path, min_new_feedback=min_new_feedback)
+
+
+@app.post("/api/automation/pipeline")
+def automation_pipeline(req: PipelineSpecRequest) -> dict:
+    if not req.brief.strip():
+        raise HTTPException(status_code=400, detail="brief must not be empty")
+    return run_declarative_pipeline(
+        req.model_dump(),
+        get_store(),
+        get_embedder(),
+        PHOTOS_DIR,
+        AUDIO_DIR,
+        openrouter_client=get_openrouter(),
+    )
 

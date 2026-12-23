@@ -50,6 +50,7 @@ test:
 	@echo "Running MVP and integration test suites..."
 	@uv run --no-sync python tests/test_mvp_smoke.py
 	@uv run --no-sync python tests/test_phases_3_to_6.py
+	@uv run --no-sync python tests/test_enhancements.py
 
 clean:
 	@echo "Cleaning temporary files and caches..."

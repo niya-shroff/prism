@@ -98,6 +98,47 @@ class PrismStore:
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 FOREIGN KEY (run_id) REFERENCES runs(run_id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS trace_spans (
+                span_id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                parent_span_id TEXT,
+                name TEXT NOT NULL,
+                kind TEXT NOT NULL DEFAULT 'internal',
+                status TEXT NOT NULL DEFAULT 'ok',
+                duration_ms REAL NOT NULL DEFAULT 0.0,
+                attributes_json TEXT NOT NULL DEFAULT '{}',
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                FOREIGN KEY (run_id) REFERENCES runs(run_id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS egress_audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                run_id TEXT,
+                model TEXT NOT NULL,
+                prompt_id TEXT NOT NULL,
+                prompt_version TEXT NOT NULL,
+                payload_hash TEXT NOT NULL DEFAULT '',
+                prompt_tokens INTEGER NOT NULL DEFAULT 0,
+                completion_tokens INTEGER NOT NULL DEFAULT 0,
+                total_tokens INTEGER NOT NULL DEFAULT 0,
+                estimated_cost_usd REAL NOT NULL DEFAULT 0.0,
+                latency_ms REAL NOT NULL DEFAULT 0.0,
+                fallback_used INTEGER NOT NULL DEFAULT 0,
+                fallback_reason TEXT,
+                status TEXT NOT NULL DEFAULT 'ok',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+
+            CREATE TABLE IF NOT EXISTS governance_audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_type TEXT NOT NULL,
+                target_id TEXT NOT NULL,
+                version TEXT,
+                actor TEXT NOT NULL DEFAULT 'system',
+                details_json TEXT NOT NULL DEFAULT '{}',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
             """
         )
         self.conn.commit()
@@ -302,15 +343,197 @@ class PrismStore:
         steps = self.conn.execute(
             "SELECT * FROM run_steps WHERE run_id = ? ORDER BY step_index", (run_id,)
         ).fetchall()
+        spans = self.get_run_spans(run_id)
         run_dict = dict(row)
         run_dict["plan"] = json.loads(run_dict["plan_json"])
         run_dict["verification"] = json.loads(run_dict["verification_json"])
         run_dict["steps"] = [dict(s) for s in steps]
+        run_dict["spans"] = spans
         return run_dict
 
     def list_runs(self, limit: int = 50) -> list[dict]:
         rows = self.conn.execute("SELECT * FROM runs ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
+
+    def record_span(
+        self,
+        span_id: str,
+        run_id: str,
+        name: str,
+        *,
+        parent_span_id: Optional[str] = None,
+        kind: str = "internal",
+        status: str = "ok",
+        duration_ms: float = 0.0,
+        attributes: Optional[dict] = None,
+    ) -> None:
+        self.conn.execute(
+            """
+            INSERT OR REPLACE INTO trace_spans
+                (span_id, run_id, parent_span_id, name, kind, status, duration_ms, attributes_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                span_id,
+                run_id,
+                parent_span_id,
+                name,
+                kind,
+                status,
+                round(float(duration_ms), 3),
+                json.dumps(attributes or {}),
+            ),
+        )
+        self.conn.commit()
+
+    def get_run_spans(self, run_id: str) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM trace_spans WHERE run_id = ? ORDER BY created_at ASC, rowid ASC",
+            (run_id,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["attributes"] = json.loads(d.pop("attributes_json", "{}") or "{}")
+            out.append(d)
+        return out
+
+    def record_egress_audit(
+        self,
+        *,
+        run_id: Optional[str],
+        model: str,
+        prompt_id: str,
+        prompt_version: str,
+        payload_hash: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        total_tokens: int,
+        estimated_cost_usd: float,
+        latency_ms: float,
+        fallback_used: bool,
+        fallback_reason: Optional[str],
+        status: str,
+    ) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO egress_audit_log (
+                run_id, model, prompt_id, prompt_version, payload_hash,
+                prompt_tokens, completion_tokens, total_tokens, estimated_cost_usd,
+                latency_ms, fallback_used, fallback_reason, status
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                run_id,
+                model,
+                prompt_id,
+                prompt_version,
+                payload_hash,
+                prompt_tokens,
+                completion_tokens,
+                total_tokens,
+                estimated_cost_usd,
+                latency_ms,
+                int(fallback_used),
+                fallback_reason,
+                status,
+            ),
+        )
+        self.conn.commit()
+
+    def list_egress_audit(self, limit: int = 100) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM egress_audit_log ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def record_governance_event(
+        self,
+        event_type: str,
+        target_id: str,
+        *,
+        version: Optional[str] = None,
+        actor: str = "system",
+        details: Optional[dict] = None,
+    ) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO governance_audit_log (event_type, target_id, version, actor, details_json)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (event_type, target_id, version, actor, json.dumps(details or {})),
+        )
+        self.conn.commit()
+
+    def list_governance_events(self, limit: int = 100) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM governance_audit_log ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["details"] = json.loads(d.pop("details_json", "{}") or "{}")
+            out.append(d)
+        return out
+
+    def get_telemetry_summary(self) -> dict:
+        """Aggregate calibration, abstention, recovery, and OpenRouter usage telemetry."""
+        op_rows = self.conn.execute("SELECT opinion_json FROM specialist_opinions").fetchall()
+        total_opinions = len(op_rows)
+        abstain_count = 0
+        for r in op_rows:
+            try:
+                if json.loads(r["opinion_json"]).get("abstain"):
+                    abstain_count += 1
+            except json.JSONDecodeError:
+                pass
+
+        run_rows = self.conn.execute("SELECT verification_json FROM runs").fetchall()
+        total_runs = len(run_rows)
+        max_sims: list[float] = []
+        for r in run_rows:
+            try:
+                v = json.loads(r["verification_json"] or "{}")
+                red = (v.get("verifications") or {}).get("redundancy_check") or {}
+                if "max_similarity" in red:
+                    max_sims.append(float(red["max_similarity"]))
+            except (json.JSONDecodeError, TypeError, ValueError):
+                pass
+
+        recover_count = int(
+            self.conn.execute(
+                "SELECT COUNT(*) AS c FROM run_steps WHERE step_name = 'recover'"
+            ).fetchone()["c"]
+        )
+
+        egress_row = self.conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total_calls,
+                COALESCE(SUM(total_tokens), 0) AS total_tokens,
+                COALESCE(SUM(estimated_cost_usd), 0.0) AS total_cost_usd,
+                COALESCE(SUM(fallback_used), 0) AS fallback_calls
+            FROM egress_audit_log
+            """
+        ).fetchone()
+        total_calls = int(egress_row["total_calls"])
+        fallback_calls = int(egress_row["fallback_calls"])
+
+        return {
+            "total_opinions": total_opinions,
+            "abstention_count": abstain_count,
+            "abstention_rate": round(abstain_count / max(total_opinions, 1), 4),
+            "total_runs": total_runs,
+            "recovery_invocations": recover_count,
+            "recovery_rate": round(recover_count / max(total_runs, 1), 4),
+            "max_similarity_mean": round(float(np.mean(max_sims)), 4) if max_sims else 0.0,
+            "max_similarity_samples": max_sims[-20:],
+            "openrouter_calls": total_calls,
+            "openrouter_tokens": int(egress_row["total_tokens"]),
+            "openrouter_cost_usd": round(float(egress_row["total_cost_usd"]), 6),
+            "openrouter_fallback_rate": round(fallback_calls / max(total_calls, 1), 4),
+        }
 
     def close(self) -> None:
         self.conn.close()

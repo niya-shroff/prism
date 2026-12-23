@@ -27,6 +27,7 @@ class MultimodalMoodboard(BaseModel):
     visual_mood_distribution: dict[str, float]
     audio_mood_distribution: dict[str, float]
     narrative: str
+    negotiation_rounds: int = 1
 
 
 def ensure_demo_audio_library(store: PrismStore, audio_dir: Path) -> list[dict]:
@@ -123,10 +124,51 @@ def curate_multimodal_moodboard(
 
     scored_tracks.sort(key=lambda x: x[0], reverse=True)
     best_harmony, best_track, best_aud_dist = scored_tracks[0]
+    negotiation_rounds = 1
+
+    # Iterative cross-modal negotiation: if harmony < 0.75 and we have > 2 photos,
+    # re-rank photos by joint (relevance + audio mood/energy alignment) and re-evaluate.
+    if best_harmony < 0.75 and len(ranked_photos) > 2:
+        negotiation_rounds = 2
+        target_audio_mood = max(best_aud_dist, key=best_aud_dist.get)
+        target_rms = float(best_track["rms_energy"])
+
+        def _joint_score(r: RankedAsset) -> float:
+            mood_prob = 0.0
+            for op in r.opinions:
+                if op.specialist_name == "MoodSpecialist" and op.decisions and "mood" in op.decisions:
+                    mood_prob = op.decisions["mood"].probabilities.get(target_audio_mood, 0.0)
+            contrast = r.asset.metrics.contrast_std if r.asset.metrics else 0.20
+            e_match = 1.0 - min(1.0, abs(float(contrast) - target_rms))
+            return 0.65 * r.final_score + 0.25 * mood_prob + 0.10 * e_match
+
+        negotiated_photos = sorted(ranked_photos, key=_joint_score, reverse=True)
+        # Recompute visual distribution on top subset if > 3 photos
+        subset = negotiated_photos[: max(2, len(negotiated_photos) - 1)]
+        sub_weights = {m: 0.0 for m in all_moods}
+        for r in subset:
+            for op in r.opinions:
+                if op.specialist_name == "MoodSpecialist" and op.decisions and "mood" in op.decisions:
+                    for m in all_moods:
+                        sub_weights[m] += op.decisions["mood"].probabilities.get(m, 0.0)
+        sub_total = sum(sub_weights.values())
+        if sub_total > 1e-6:
+            sub_vis = {m: round(sub_weights[m] / sub_total, 4) for m in all_moods}
+            sub_vec = np.array([sub_vis[m] for m in all_moods], dtype=np.float32)
+            aud_vec = np.array([best_aud_dist[m] for m in all_moods], dtype=np.float32)
+            sub_sim = float(np.dot(sub_vec, aud_vec) / max(np.linalg.norm(sub_vec) * np.linalg.norm(aud_vec), 1e-8))
+            sub_contrast = float(np.mean([r.asset.metrics.contrast_std if r.asset.metrics else 0.20 for r in subset]))
+            sub_e = 1.0 - min(1.0, abs(sub_contrast - target_rms))
+            new_harmony = round(0.70 * sub_sim + 0.30 * sub_e, 4)
+            if new_harmony > best_harmony:
+                best_harmony = new_harmony
+                visual_dist = sub_vis
+                ranked_photos = negotiated_photos
 
     top_mood = max(visual_dist, key=visual_dist.get)
     narrative = (
-        f"Moodboard established with a cross-modal harmony score of {best_harmony:.2f}. "
+        f"Moodboard established with a cross-modal harmony score of {best_harmony:.2f} "
+        f"(after {negotiation_rounds} negotiation round{'s' if negotiation_rounds > 1 else ''}). "
         f"The visual sequence emphasizes a dominant '{top_mood}' aesthetic (weight {visual_dist[top_mood]:.2f}), "
         f"paired with soundtrack '{best_track['rel_path']}' providing balanced energy dynamics."
     )
@@ -149,4 +191,5 @@ def curate_multimodal_moodboard(
         visual_mood_distribution=visual_dist,
         audio_mood_distribution=best_aud_dist,
         narrative=narrative,
+        negotiation_rounds=negotiation_rounds,
     )
