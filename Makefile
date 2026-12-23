@@ -1,4 +1,5 @@
 SHELL := /bin/bash
+export PATH := /opt/homebrew/bin:$(PATH)
 .PHONY: help start_app build_frontend start_backend start_frontend diagrams test clean
 
 help:

@@ -216,7 +216,8 @@ class OpenRouterClient:
         if not choices:
             return _fallback("Empty choices returned by OpenRouter", egress.payload_hash)
 
-        content = str(choices[0].get("message", {}).get("content", "")).strip()
+        msg = choices[0].get("message") or {}
+        content = (msg.get("content") or "").strip()
         if not content:
             return _fallback("Empty message content returned by OpenRouter", egress.payload_hash)
 
@@ -250,7 +251,7 @@ class OpenRouterClient:
         resp = self.chat(
             f"Creative brief: {brief}",
             prompt_id="brief_expand_v1",
-            max_tokens=120,
+            max_tokens=300,
             local_fallback_fn=lambda: brief,
         )
         expanded = resp.text.strip() if (not resp.fallback_used and resp.text.strip()) else brief
@@ -267,7 +268,7 @@ class OpenRouterClient:
         return self.chat(
             prompt,
             prompt_id="art_director_v1",
-            max_tokens=180,
+            max_tokens=300,
             local_fallback_fn=local_fallback_fn,
         )
 
@@ -287,6 +288,6 @@ class OpenRouterClient:
         return self.chat(
             prompt,
             prompt_id="abstention_escalate_v1",
-            max_tokens=180,
+            max_tokens=300,
             local_fallback_fn=local_fallback_fn,
         )

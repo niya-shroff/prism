@@ -22,6 +22,7 @@ A common question is: *"Is this just an LLM?"* **No.** Standard LLMs only read t
 | **Audio-Language Model** | `CLAP` (`laion/clap-htsat-unfused`) | Listens to WAV/MP3/FLAC audio tracks and aligns acoustic mood and energy with your visual moodboard. |
 | **Lightweight Decision Heads** | `WiSE-FT Residual Head`, `Laya` (`vegaml` / ModernBERT) | Instead of asking a chatbot to output fragile JSON, small calibrated classifier heads sit on top of pretrained VLM/encoder embeddings to output calibrated probabilities and **abstain** when uncertain. |
 | **Deterministic Analyzers** | `OpenCV / NumPy / PIL / Wave` | Computes exact math directly from pixels and waveforms: resolution, EXIF orientation, Laplacian focus sharpness, luminance contrast, warmth, and audio RMS/peak amplitude. |
+| **Optional System 2 Reasoning** | `OpenRouterClient` (`openrouter/free` default) | Policy-guarded cloud reasoning layer for brief expansion, grounded `VisualArtDirector` critiques, and `abstain=True` escalations — with EXIF/PII egress filtering, budget caps, and automatic local fallback. |
 
 ---
 
@@ -55,6 +56,8 @@ PRISM benchmarks six progressively smarter architectures on the same dataset so 
 6. **Arch F — Full PRISM Hybrid (81.2% accuracy, 1.81 ms/image):**
    * *What it is:* Combines the **VLM Specialist Crew** + **WiSE-FT Residual Head** + **Temperature Calibration** + **MMR Diversity** + **Personal Taste Vector** + **Deterministic Harness Verification**.
    * *Note on `laya` and `gemma4-decision-head`:* In [`project.md`](project.md), PRISM also evaluates `laya` (ModernBERT / `vegaml`) and `gemma4-decision-head` (a text-only decision head on Gemma 4). OpenCLIP + WiSE-FT serves as PRISM's default vision core because it natively handles images and text together.
+7. **Arch G — Hybrid Local + OpenRouter (System 1 + System 2):**
+   * *What it is:* Resolves high-confidence assets locally via Arch F and routes only low-margin abstentions (`abstain=True`) to `OpenRouterClient` (`openrouter/free` default), tracking cost per 1k images, abstention rate, fallback rate, schema adherence, and `VisualArtDirector` groundedness.
 
 | Architecture | Model Description | Accuracy | ECE (Calib Error) | Brier Score | Latency/Image | Peak RAM |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -75,12 +78,12 @@ PRISM benchmarks six progressively smarter architectures on the same dataset so 
 | `backend/` | FastAPI entry point (`main.py`) with CORS, static asset serving, and REST endpoints. |
 | `prism/core/` | Pydantic schemas separating objective measurements from subjective creative judgments. |
 | `prism/perception/` | Deterministic image/EXIF/WAV analyzers, OpenCLIP VLM embedder, and CLAP audio embedder. |
-| `prism/decision/` | Pluggable decision engines: `ClipDecisionEngine`, `ResidualDecisionEngine` (WiSE-FT), `LayaVisionEngine`, `LayaTextEngine`, and `laya_distill`. |
-| `prism/agents/` | Photography specialists (Lighting, Composition, Mood, Subject, Objective, VisualArtDirector). |
+| `prism/decision/` | Pluggable decision engines (`ClipDecisionEngine`, `ResidualDecisionEngine`, `LayaVisionEngine`, `LayaTextEngine`, `laya_distill`), plus `openrouter_client.py` and `governance.py`. |
+| `prism/agents/` | Photography specialists (Lighting, Composition, Mood, Subject, Objective, VisualArtDirector), deterministic factuality critic, and System 2 abstention escalation. |
 | `prism/aggregator/` | Confidence-tiered MMR diversity ranker with personal taste vector projection. |
-| `prism/orchestrator/` | `HarnessOrchestrator` state machine and audiovisual moodboard generator. |
-| `prism/memory/` | SQLite persistence (`data/prism.db`) and versioned margin-ranking taste profile with rollback. |
-| `prism/evaluation/` | Benchmarking suite across Architectures A-F (Accuracy, ECE, Brier, Latency). |
+| `prism/orchestrator/` | `HarnessOrchestrator` (with trace spans), cross-modal moodboard negotiation, and `automation.py` (watch-folder ingest, retraining loop, declarative pipelines). |
+| `prism/memory/` | SQLite persistence (`data/prism.db` with `trace_spans`, `egress_audit_log`, `governance_audit_log`) and versioned margin-ranking taste profile with rollback. |
+| `prism/evaluation/` | Benchmarking suite across Architectures A-G (Accuracy, ECE, Brier, Latency, Cost/1k, Groundedness). |
 | `Makefile` | One-command launch (`make start_app`), frontend build (`make build_frontend`), and test runner (`make test`). |
 | `agents.md` | Multi-agent roster, epistemic rules, and engineering best practices. |
 | `workflows.md` | Step-by-step guide for all Studio workflows. |
